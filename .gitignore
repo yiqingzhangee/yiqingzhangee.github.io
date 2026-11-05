@@ -8,12 +8,18 @@ node_modules/
 
 # isolated feature worktrees
 .worktrees/
+.claude/
 
 # logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+
+# local agent state and generated research artifacts
+.superpowers/
+doc-fetch-resources/
+project-visual-previews/
 
 
 # environment variables
