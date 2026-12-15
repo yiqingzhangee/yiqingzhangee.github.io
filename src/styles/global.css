@@ -652,6 +652,69 @@ h3 {
   color: var(--paper);
 }
 
+.reading-sheet { padding-bottom: 4rem; }
+.reading-sheet header {
+  border-block: 4px solid var(--teal-deep);
+  border-bottom-width: 1px;
+  padding-top: 1.3rem;
+  margin-bottom: 1.2rem;
+}
+.reading-sheet h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.reading-sheet .translation { margin-top: .5rem; }
+.reading-map {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 2rem;
+  padding-bottom: 1.3rem;
+}
+.reading-map strong { color: var(--teal); font: 600 .86rem var(--serif); }
+.reading-map ol {
+  list-style: none;
+  padding: 0;
+  margin: .55rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .2rem 1.25rem;
+}
+.reading-map a { display: flex; gap: .6rem; padding: .35rem 0; font-size: .89rem; line-height: 1.45; text-decoration: none; }
+.reading-map a:hover, .reading-map a:focus-visible { color: var(--teal); text-decoration: underline; }
+.reading-map span { color: var(--teal); font-family: var(--mono); }
+.reading-sheet .prose { overflow-wrap: anywhere; }
+.reading-sheet .prose h2 {
+  border-top: 1px solid var(--rule);
+  padding-top: .8em;
+  scroll-margin-top: 8rem;
+  text-wrap: balance;
+}
+.reading-sheet .prose pre {
+  padding: 1rem 1.15rem;
+  border-inline-start: 3px solid var(--teal);
+  white-space: pre-wrap;
+}
+.reading-sheet .prose pre code { background: transparent; padding: 0; line-height: 1.7; }
+.reading-sheet blockquote {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  background: var(--paper-deep);
+  border-inline-start: 3px solid var(--teal);
+}
+.reading-sheet blockquote p:last-child { margin: 0; }
+.reading-sheet table { border-collapse: collapse; width: 100%; font-size: .91rem; line-height: 1.65; }
+.reading-sheet th, .reading-sheet td { text-align: start; vertical-align: top; padding: .65rem; border-bottom: 1px solid var(--rule); }
+.reading-sheet th { background: var(--teal-deep); color: var(--paper); }
+.reading-sheet tbody tr:nth-child(even) { background: var(--paper-deep); }
+.design-index { max-width: 940px; }
+.design-index td:first-child { color: var(--teal); font-family: var(--mono); }
+.design-index td:nth-child(2) { width: 26%; }
+@media (max-width: 580px) {
+  .reading-map ol { grid-template-columns: 1fr; }
+  .reading-sheet table { font-size: .84rem; }
+  .reading-sheet th, .reading-sheet td { padding: .55rem .35rem; }
+}
+
 @media (max-width: 760px) {
   .shell,
   .page {

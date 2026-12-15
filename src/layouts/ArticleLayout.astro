@@ -6,15 +6,18 @@ import { articlePath, getTranslation, type ArticleKind } from '../lib/content';
 interface Props {
   entry: CollectionEntry<'posts'> | CollectionEntry<'reviews'>;
   kind: ArticleKind;
+  headings?: { depth: number; slug: string; text: string }[];
 }
 
 const { entry, kind } = Astro.props;
 const otherLang = entry.data.lang === 'zh' ? 'en' : 'zh';
 const translation = await getTranslation(kind, entry.data.translationKey, otherLang);
+const sections = Astro.props.headings?.filter(({ depth }) => depth === 2) ?? [];
+const zh = entry.data.lang === 'zh';
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.description} lang={entry.data.lang}>
-  <article class="article">
+  <article class:list={['article', { 'reading-sheet': sections.length > 0 }]}>
     <header>
       <p class="kicker">{kind === 'posts' ? (entry.data.lang === 'zh' ? '技术文章' : 'Technical writing') : (entry.data.lang === 'zh' ? '综述' : 'Review')}</p>
       <h1>{entry.data.title}</h1>
@@ -22,6 +25,10 @@ const translation = await getTranslation(kind, entry.data.translationKey, otherL
       <p class="article-meta">{entry.data.date.toLocaleDateString(entry.data.lang === 'zh' ? 'zh-CN' : 'en-US')} · {entry.data.tags.join(' · ')}</p>
       {translation && <a class="translation" href={articlePath(kind, otherLang, translation.id)}>{otherLang === 'zh' ? '阅读中文版本 →' : 'Read in English →'}</a>}
     </header>
+    {sections.length > 0 && <nav class="reading-map" aria-label={zh ? '本文目录' : 'Contents'}>
+      <strong>{zh ? '本文目录' : 'Contents'}</strong>
+      <ol>{sections.map(({ slug, text }, i) => <li><a href={`#${slug}`}><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{text.replace(/^\d+\.\s*/, '')}</a></li>)}</ol>
+    </nav>}
     <div class="prose"><slot /></div>
   </article>
 </BaseLayout>

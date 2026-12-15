@@ -25,7 +25,7 @@ if (currentPath !== '/' && currentPath !== '/zh/' && currentPath !== '/en/') {
       <a href={`${homeHref}#research`}>{profile.copy.nav.research}</a>
       <a href={`/${lang}/writing/`}>{profile.copy.nav.writing}</a>
       <a href={`/${lang}/about/`}>{profile.copy.nav.resume}</a>
-      <a href={alternateHref} lang={alternateLang}>{profile.copy.nav.alternateLocale}</a>
+      {alternateHref !== currentPath && <a href={alternateHref} lang={alternateLang}>{profile.copy.nav.alternateLocale}</a>}
       <a class="contact-link" href={profile.links.email} aria-label={profile.copy.nav.contact}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3.5 5.5h17v13h-17zM4.5 6.5 12 13l7.5-6.5" />

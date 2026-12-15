@@ -1,0 +1,19 @@
+---
+import BaseLayout from './BaseLayout.astro';
+const { frontmatter, headings } = Astro.props;
+---
+<BaseLayout title={frontmatter.title} lang="zh" description="100 个升维和降维设计的双语索引，按机制整理并链接原始出处。">
+  <article class="article reading-sheet design-index">
+    <header>
+      <p class="kicker">研究附录 / Research index</p>
+      <h1>{frontmatter.title}</h1>
+      <p class="description" lang="en">100 expansion and compression designs</p>
+      <a href="/zh/posts/when-to-expand-or-compress/">中文正文</a> · <a lang="en" href="/en/posts/when-to-expand-or-compress/">English article</a>
+    </header>
+    <nav class="reading-map" aria-label="分类 / Categories">
+      <strong>分类 / Categories</strong>
+      <ol>{headings.map(({ slug, text }: { slug: string; text: string }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ol>
+    </nav>
+    <div class="prose"><slot /></div>
+  </article>
+</BaseLayout>
