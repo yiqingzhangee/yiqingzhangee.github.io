@@ -709,6 +709,14 @@ h3 {
 .design-index { max-width: 940px; }
 .design-index td:first-child { color: var(--teal); font-family: var(--mono); }
 .design-index td:nth-child(2) { width: 26%; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .5rem; }
+.prose .katex { font-size: 1.05em; overflow-wrap: normal; }
+.representation-flow { margin: 2rem 0; padding: 1rem; background: var(--paper-deep); border: 1px solid var(--rule); }
+.representation-flow .flow-origin, .representation-flow .flow-result { text-align: center; padding: .8rem; }
+.representation-flow .flow-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; }
+.representation-flow .flow-node { padding: .75rem .4rem; text-align: center; border: 1px solid var(--rule); background: var(--paper); font-size: .88rem; }
+.representation-flow .flow-node::before { content: '↓'; display: block; color: var(--teal); }
+.representation-flow .flow-result { color: var(--teal); border-top: 1px dashed var(--teal); margin-top: .75rem; }
 @media (max-width: 580px) {
   .reading-map ol { grid-template-columns: 1fr; }
   .reading-sheet table { font-size: .84rem; }
