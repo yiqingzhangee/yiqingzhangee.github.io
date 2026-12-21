@@ -681,8 +681,13 @@ h3 {
 }
 .reading-map a { display: flex; gap: .6rem; padding: .35rem 0; font-size: .89rem; line-height: 1.45; text-decoration: none; }
 .reading-map a:hover, .reading-map a:focus-visible { color: var(--teal); text-decoration: underline; }
-.reading-map span { color: var(--teal); font-family: var(--mono); }
+.reading-map span { color: var(--teal); font-family: var(--mono); flex: 0 0 2ch; }
 .reading-sheet .prose { overflow-wrap: anywhere; }
+.reading-sheet .prose > p:first-child { font-size: 1.16rem; line-height: 1.85; }
+.reading-sheet .prose > p { margin-bottom: 1.3em; }
+.reading-sheet .prose h3 { color: var(--teal-deep); scroll-margin-top: 8rem; }
+.reading-sheet .prose li + li { margin-top: .45em; }
+.reading-sheet .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
 .reading-sheet .prose h2 {
   border-top: 1px solid var(--rule);
   padding-top: .8em;
@@ -719,7 +724,7 @@ h3 {
 .representation-flow .flow-result { color: var(--teal); border-top: 1px dashed var(--teal); margin-top: .75rem; }
 @media (max-width: 580px) {
   .reading-map ol { grid-template-columns: 1fr; }
-  .reading-sheet table { font-size: .84rem; }
+  .reading-sheet table { display: block; max-width: 100%; overflow-x: auto; font-size: .84rem; }
   .reading-sheet th, .reading-sheet td { padding: .55rem .35rem; }
 }
 
