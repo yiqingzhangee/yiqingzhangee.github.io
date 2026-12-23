@@ -156,6 +156,7 @@ const labels = {
       const date = new Date(post.dataset.date ?? '');
       return date <= now && formatDay.format(date) === today;
     });
+    const latestPath = latest?.getAttribute('href');
     const latestLink = card.querySelector<HTMLAnchorElement>('[data-latest-link]');
     const latestEmpty = card.querySelector<HTMLElement>('[data-latest-empty]');
     if (latest && latestLink && latestEmpty) {
@@ -176,9 +177,10 @@ const labels = {
         if (!Array.isArray(rows) || !link || !count) return;
         const chinese = card.dataset.dailyWriting === 'zh';
         const byPath = new Map(posts.map((post) => [post.getAttribute('href'), post.textContent]));
-        const top = rows.find(({ path, views }) => byPath.has(path) && Number.isSafeInteger(views) && views > 0);
+        const top = rows.find(({ path, views }) =>
+          path !== latestPath && byPath.has(path) && Number.isSafeInteger(views) && views > 0);
         if (!top) {
-          count.textContent = chinese ? '今日暂无阅读记录' : 'No reads yet today';
+          count.textContent = chinese ? '今日暂无其他热门文章' : 'No other popular posts today';
           return;
         }
         link.href = top.path;
