@@ -119,6 +119,7 @@ Clickstreams, orders, and process logs record what happened and when. The observ
 |---|---|---|
 | Counts and transitions | No neural parameters | Concatenate event frequencies, directed adjacent-event counts, and gap buckets grouped by event type. Start with cosine similarity |
 | [Multilingual MiniLM-L12][minilm] | 118M, Apache-2.0, downloadable | Serialize types and gaps into short text with a fixed vocabulary, then extract a 384-dimensional vector. Window sequences over the default 128 tokens to avoid silently dropping key events |
+| [Qwen3-Embedding-0.6B][qwen] / [BGE-M3][bge] | 596M / about 570M; Apache-2.0 / MIT; both downloadable | Encode the same event text into separate 1024-dimensional spaces. Qwen accepts a task instruction for natural-language queries; BGE-M3 can also emit sparse weights |
 | [FIM-PP][fim] | About 16.1M from Hub weight metadata, MIT, downloadable; this checkpoint supports up to 22 event marks | The native output is conditional intensity. Fix the support set, event vocabulary, time unit, and future time grid, then flatten the predicted intensities into a derived vector |
 | Small GRU or [RecBole SASRec][sasrec] | Requires training; size depends on vocabulary and hidden width. RecBole's implementation is MIT | A GRU can add event and gap embeddings and return the last valid hidden state. SASRec suits item-ID histories: use the last valid position's vector. Its standard implementation uses positions and does not directly encode elapsed time |
 
@@ -127,6 +128,62 @@ At 16.1M parameters, FIM-PP is smaller than MiniLM, but its vector describes a d
 The [FIM-PP paper][fim-paper] studies conditional intensity inference across processes. The [FEP preprint][fep] evaluates next-event category and time on 50 held-out logs and reports that FEP leads the foundation models it compares. Its FIM-PP comparison maps tail activities to “other” when the dataset exceeds the 22-mark limit. These are event prediction results, so they do not rank embeddings for similarity search. For opaque identifiers, start with counts and then test a small GRU. For example, with 512 event types, 16 gap buckets, and input and hidden widths of 64, additive embeddings and one biased PyTorch GRU layer yield about **59,000 encoder parameters**, excluding the prediction head. This is a configuration estimate, not a pretrained checkpoint or a benchmark result.
 
 For retrieval, start with a public process log such as [BPI Challenge 2012][bpi]. Query with the prefix observed up to a cutoff. Decide whether relevance means the same process branch, a similar pace, or the same eventual outcome. Keep prefixes of a case within one split, separate train and test by time, and hold the candidate pool fixed for Recall@10 and nDCG@10. Run one control that permutes events without changing counts and another that changes elapsed times without reordering events. Use the smallest method that meets the quality and cost targets on the slices that matter.
+
+### Option 1: two retrieval modes with Qwen3-Embedding-0.6B
+
+Sort the events chronologically and standardize names and time units first. These three synthetic sessions isolate two changes: the second changes only the gap, while the third keeps the counts but changes the order. Use `sentence-transformers` 5.x and a `transformers` version supported by the [Qwen model card][qwen]. This example demonstrates the calls; it does not assume the model ranks the sessions correctly.
+
+```python
+from sentence_transformers import SentenceTransformer
+
+def serialize(events):
+    return "\n".join(
+        f"{i:02d} event={event}; gap={f'{gap}s' if gap is not None else 'start'}"
+        for i, (event, gap) in enumerate(events, start=1)
+    )
+
+sessions = [
+    [("view product", None), ("add to cart", 60), ("place order", 10)],
+    [("view product", None), ("add to cart", 60), ("place order", 172800)],
+    [("view product", None), ("place order", 60), ("add to cart", 10)],
+]
+docs = [serialize(session) for session in sessions]
+
+qwen = SentenceTransformer("Qwen/Qwen3-Embedding-0.6B")
+index = qwen.encode(docs, prompt="", normalize_embeddings=True)
+
+# Session to session: match index formatting and omit the query itself.
+similar = index[0] @ index[1:].T
+
+# Natural language to session: instruct the query and reuse the same index.
+task = "Retrieve event sequences matching the event order and time gaps in the query."
+query = qwen.encode(
+    ["Find sessions where an order was placed within one minute after adding to cart"],
+    prompt=f"Instruct: {task}\nQuery: ",
+    normalize_embeddings=True,
+)
+search = query @ index.T
+```
+
+A dot product between unit vectors equals cosine similarity. Start with 1024 dimensions, then compare `encode(..., truncate_dim=256, normalize_embeddings=True)` on both queries and index entries. Do not mix widths. If “within one minute” is a hard condition, compute the actual gap between the two events and filter or verify against it. A vector score does not guarantee a boundary between `60s` and `61s`.
+
+### Options 2 and 3: MiniLM and BGE-M3
+
+Reuse the `docs` from above. **Try the 118M MiniLM first for short sessions.** If it meets the quality target, keep it. Compare Qwen or BGE-M3 when longer windows or exact terms such as product identifiers and error codes matter. The BGE-M3 example also requires `FlagEmbedding`.
+
+```python
+from FlagEmbedding import BGEM3FlagModel
+
+mini = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+mini_index = mini.encode(docs, normalize_embeddings=True)  # [sessions, 384]
+mini_similar = mini_index[0] @ mini_index[1:].T
+
+bge = BGEM3FlagModel("BAAI/bge-m3", use_fp16=False)
+bge_index = bge.encode(docs, max_length=512)["dense_vecs"]  # [sessions, 1024]
+bge_similar = bge_index[0] @ bge_index[1:].T
+```
+
+The BGE-M3 dense baseline does not use Qwen's query template. For exact terms, test `return_sparse=True` and its `lexical_weights` separately, and report dense and hybrid retrieval scores on different rows. Compare the models on the same event windows first and check each tokenizer's resulting lengths. If windowing is needed, cut at event boundaries and fix how scores are aggregated, for example by taking the best window score. Changes to time units, the event dictionary, or windowing define a new experiment.
 
 ## 8. Turn the shortlist into a controlled experiment
 

@@ -118,6 +118,7 @@ CLAP 按模型处理器要求准备 48 kHz 音频，分别调用 `get_audio_feat
 |---|---|---|
 | 计数与转移特征 | 无神经参数 | 拼接事件频率、有向相邻事件对和按事件类型分组的间隔桶；先测余弦相似度 |
 | [多语 MiniLM-L12][minilm] | 118M，Apache-2.0，可直接下载 | 把类型及间隔按固定词表序列化成短文本，取 384 维。超过默认 128 token 时按窗口编码，别无声截掉关键事件 |
+| [Qwen3-Embedding-0.6B][qwen] / [BGE-M3][bge] | 596M / 约 570M；Apache-2.0 / MIT；均可下载 | 同一份事件文本分别编码，默认均为 1024 维；Qwen 可给自然语言查询加任务指令，BGE-M3 可补稀疏词项 |
 | [FIM-PP][fim] | 约 16.1M（Hub 权重元数据），MIT，可直接下载；该权重最多 22 种事件标记 | 原生输出是条件强度，不是现成的会话向量。用同一支持集、事件字典、时间单位和未来时间网格，把各事件类型的预测强度摊平，作为衍生向量 |
 | 小型 GRU，或 [RecBole SASRec][sasrec] | 需要训练，参数量随事件词表和隐藏维数变化；RecBole 实现为 MIT | GRU 可把事件和时间桶的嵌入相加，取最后有效状态。SASRec 适合以物品 ID 为主的下一项预测，取最后有效位置向量；标准实现用位置，不直接编码真实时间差 |
 
@@ -126,6 +127,62 @@ FIM-PP 的 16.1M 比 MiniLM 小，但两者编码的东西不同：前者的强�
 已有评测也划出了边界。[FIM-PP 论文][fim-paper]研究跨过程推断条件强度；[FEP 预印本][fep]在 50 个留出的日志数据集上评估下一事件类别和时间，报告 FEP 在所比较的基础模型中领先；其 FIM-PP 对照将超过 22 类的长尾活动并入「其他」。这些是事件预测结果，不能据此对事件序列检索做排名。若数据主要由不透明 ID 构成，建议先测统计特征，再试小型 GRU。例如 512 个事件类型、16 个时间桶、输入和隐藏维均为 64，使用加法融合和单层带偏置的 PyTorch GRU，编码器约 **5.9 万参数**，不含预测头。这是配置估算，不是预训练模型或实测成绩。
 
 检索评测可以从公开流程日志出发，例如 [BPI Challenge 2012][bpi]。以某个时点之前的前缀为查询，按任务定义相关性：是同一条流程分支、相似的处理节奏，还是相同的后续结果？同一案例的不同前缀不得跨训练和测试；按案例和时间切分后，在固定候选池报告 Recall@10、nDCG@10，并分别跑「重排事件但不改频数」「保持顺序但改间隔」的对照。若轻量方法在关键子集和成本上已经达标，就没有必要换更大的模型。
+
+### 调用方案一：用 Qwen3-Embedding-0.6B 做两种检索
+
+先把事件按时间排好，统一事件名称和间隔单位。下面用三条合成会话做对照：第一条和第二条只改时间，第一条和第三条事件频数相同、顺序不同。代码依赖 `sentence-transformers` 5.x；按 [Qwen 模型卡][qwen]使用支持该模型的 `transformers` 版本。示例展示接口，不预设模型一定能排对。
+
+```python
+from sentence_transformers import SentenceTransformer
+
+def serialize(events):
+    return "\n".join(
+        f"{i:02d} 事件={event}；距上一事件={f'{gap}s' if gap is not None else '起点'}"
+        for i, (event, gap) in enumerate(events, start=1)
+    )
+
+sessions = [
+    [("浏览商品", None), ("加购", 60), ("下单", 10)],
+    [("浏览商品", None), ("加购", 60), ("下单", 172800)],
+    [("浏览商品", None), ("下单", 60), ("加购", 10)],
+]
+docs = [serialize(session) for session in sessions]
+
+qwen = SentenceTransformer("Qwen/Qwen3-Embedding-0.6B")
+index = qwen.encode(docs, prompt="", normalize_embeddings=True)
+
+# 会话 → 会话：与索引端用同一序列化和提示。去掉查询自身。
+similar = index[0] @ index[1:].T
+
+# 自然语言 → 会话：只给查询加任务指令，复用同一个索引。
+task = "Retrieve event sequences matching the event order and time gaps in the query."
+query = qwen.encode(
+    ["找出先加购、随后在一分钟内下单的会话"],
+    prompt=f"Instruct: {task}\nQuery: ",
+    normalize_embeddings=True,
+)
+search = query @ index.T
+```
+
+归一化后点积等于余弦相似度。先用 1024 维建立基线，再对照 `encode(..., truncate_dim=256, normalize_embeddings=True)`；查询和索引两端都要改，不能混用。若「一分钟内」是硬条件，先计算加购到下单的实际间隔，用结构化条件过滤或复核。`60s`、`61s` 在向量里不保证有可用的阈值边界。
+
+### 调用方案二和三：MiniLM 与 BGE-M3
+
+复用上面的 `docs`。**短会话先跑 118M 的 MiniLM**，达标即可；需要检索更长的事件文本，或靠型号、错误码等精确词项召回时，再对照 Qwen 或 BGE-M3。BGE-M3 的示例另需安装 `FlagEmbedding`。
+
+```python
+from FlagEmbedding import BGEM3FlagModel
+
+mini = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+mini_index = mini.encode(docs, normalize_embeddings=True)  # [会话数, 384]
+mini_similar = mini_index[0] @ mini_index[1:].T
+
+bge = BGEM3FlagModel("BAAI/bge-m3", use_fp16=False)
+bge_index = bge.encode(docs, max_length=512)["dense_vecs"]  # [会话数, 1024]
+bge_similar = bge_index[0] @ bge_index[1:].T
+```
+
+BGE-M3 稠密基线不加 Qwen 的查询模板。需要精确词项时，再单测 `return_sparse=True` 返回的 `lexical_weights`，并把混合检索和稠密检索分开报告。三种模型比较时，先固定同一事件窗口并检查各自分词后的长度；需要切窗口时，约定按事件完整切分，并固定「最相近窗口」或其他聚合口径。时间单位、事件字典和分段策略改了，就当作一项新实验。
 
 ## 8. 怎样把文章里的候选名单变成实验
 
