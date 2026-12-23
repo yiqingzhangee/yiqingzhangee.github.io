@@ -128,43 +128,46 @@ FIM-PP 的 16.1M 比 MiniLM 小，但两者编码的东西不同：前者的强�
 
 检索评测可以从公开流程日志出发，例如 [BPI Challenge 2012][bpi]。以某个时点之前的前缀为查询，按任务定义相关性：是同一条流程分支、相似的处理节奏，还是相同的后续结果？同一案例的不同前缀不得跨训练和测试；按案例和时间切分后，在固定候选池报告 Recall@10、nDCG@10，并分别跑「重排事件但不改频数」「保持顺序但改间隔」的对照。若轻量方法在关键子集和成本上已经达标，就没有必要换更大的模型。
 
-### 调用方案一：用 Qwen3-Embedding-0.6B 做两种检索
+### 调用方案一：只有事件名称，如何接入 Qwen3-Embedding-0.6B
 
-先把事件按时间排好，统一事件名称和间隔单位。下面用三条合成会话做对照：第一条和第二条只改时间，第一条和第三条事件频数相同、顺序不同。代码依赖 `sentence-transformers` 5.x；按 [Qwen 模型卡][qwen]使用支持该模型的 `transformers` 版本。示例展示接口，不预设模型一定能排对。
+输入是已经按发生顺序排列的 `list[str]`。统一同义事件名后，一行写一个事件名；不加入时间戳、间隔、次数或序号。如果原始列表含重复事件，照原样保留每次出现的位置，不去重，也不另算频次。下面前两条会话只交换了「加购」与「下单」的位置，可用来检查模型对顺序是否敏感。代码依赖 `sentence-transformers` 5.x；按 [Qwen 模型卡][qwen]选择 `transformers` 版本。
 
 ```python
 from sentence_transformers import SentenceTransformer
 
 def serialize(events):
-    return "\n".join(
-        f"{i:02d} 事件={event}；距上一事件={f'{gap}s' if gap is not None else '起点'}"
-        for i, (event, gap) in enumerate(events, start=1)
-    )
+    return "\n".join(events)
 
 sessions = [
-    [("浏览商品", None), ("加购", 60), ("下单", 10)],
-    [("浏览商品", None), ("加购", 60), ("下单", 172800)],
-    [("浏览商品", None), ("下单", 60), ("加购", 10)],
+    ["浏览商品", "加购", "下单"],
+    ["浏览商品", "下单", "加购"],
+    ["浏览商品", "加入收藏", "离开页面"],
 ]
 docs = [serialize(session) for session in sessions]
 
 qwen = SentenceTransformer("Qwen/Qwen3-Embedding-0.6B")
 index = qwen.encode(docs, prompt="", normalize_embeddings=True)
 
-# 会话 → 会话：与索引端用同一序列化和提示。去掉查询自身。
-similar = index[0] @ index[1:].T
+# 线上收到一条新序列：复用索引端的序列化与提示。
+incoming = ["加购", "下单"]
+similar_query = qwen.encode(
+    [serialize(incoming)], prompt="", normalize_embeddings=True,
+)
+similar = similar_query @ index.T
 
 # 自然语言 → 会话：只给查询加任务指令，复用同一个索引。
-task = "Retrieve event sequences matching the event order and time gaps in the query."
+task = "Retrieve sessions that match the event names and order described in the query."
 query = qwen.encode(
-    ["找出先加购、随后在一分钟内下单的会话"],
+    ["找出先加购再下单的会话"],
     prompt=f"Instruct: {task}\nQuery: ",
     normalize_embeddings=True,
 )
 search = query @ index.T
 ```
 
-归一化后点积等于余弦相似度。先用 1024 维建立基线，再对照 `encode(..., truncate_dim=256, normalize_embeddings=True)`；查询和索引两端都要改，不能混用。若「一分钟内」是硬条件，先计算加购到下单的实际间隔，用结构化条件过滤或复核。`60s`、`61s` 在向量里不保证有可用的阈值边界。
+**接入方式：** 离线按批次编码历史会话，将向量和 `session_id` 一起存入索引，原始事件列表可用于复核。线上搜索相似会话时，按相同格式编码新列表，用点积取前 K 条；向量已归一化，所以点积等于余弦相似度。如果查询已在库内，按 `session_id` 排除自身。固定事件字典、模型版本与窗口策略；先用 1024 维，如果试 `truncate_dim=256`，查询端和索引端一起改。过长会话在事件边界切窗，避免把关键事件截断。
+
+模型可能给顺序相反的会话打出相近分数；若「先加购再下单」是硬条件，用原始列表检查是否存在满足顺序的一对事件。「一分钟内」没有对应的输入信息，无法从只有事件名的列表恢复。
 
 ### 调用方案二和三：MiniLM 与 BGE-M3
 

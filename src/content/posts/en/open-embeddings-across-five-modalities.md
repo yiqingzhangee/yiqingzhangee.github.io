@@ -129,43 +129,46 @@ The [FIM-PP paper][fim-paper] studies conditional intensity inference across pro
 
 For retrieval, start with a public process log such as [BPI Challenge 2012][bpi]. Query with the prefix observed up to a cutoff. Decide whether relevance means the same process branch, a similar pace, or the same eventual outcome. Keep prefixes of a case within one split, separate train and test by time, and hold the candidate pool fixed for Recall@10 and nDCG@10. Run one control that permutes events without changing counts and another that changes elapsed times without reordering events. Use the smallest method that meets the quality and cost targets on the slices that matter.
 
-### Option 1: two retrieval modes with Qwen3-Embedding-0.6B
+### Option 1: using Qwen3-Embedding-0.6B with event names alone
 
-Sort the events chronologically and standardize names and time units first. These three synthetic sessions isolate two changes: the second changes only the gap, while the third keeps the counts but changes the order. Use `sentence-transformers` 5.x and a `transformers` version supported by the [Qwen model card][qwen]. This example demonstrates the calls; it does not assume the model ranks the sessions correctly.
+The input is a `list[str]` already in occurrence order. Standardize synonymous event names, then write one name per line. Omit timestamps, gaps, counts, and position numbers. If an event occurs more than once, keep each occurrence in its original position rather than deduplicating or adding a count. The first two sample sessions swap “add to cart” and “place order,” so you can check whether the model distinguishes their order. Use `sentence-transformers` 5.x and a `transformers` version supported by the [Qwen model card][qwen].
 
 ```python
 from sentence_transformers import SentenceTransformer
 
 def serialize(events):
-    return "\n".join(
-        f"{i:02d} event={event}; gap={f'{gap}s' if gap is not None else 'start'}"
-        for i, (event, gap) in enumerate(events, start=1)
-    )
+    return "\n".join(events)
 
 sessions = [
-    [("view product", None), ("add to cart", 60), ("place order", 10)],
-    [("view product", None), ("add to cart", 60), ("place order", 172800)],
-    [("view product", None), ("place order", 60), ("add to cart", 10)],
+    ["view product", "add to cart", "place order"],
+    ["view product", "place order", "add to cart"],
+    ["view product", "add to favorites", "leave page"],
 ]
 docs = [serialize(session) for session in sessions]
 
 qwen = SentenceTransformer("Qwen/Qwen3-Embedding-0.6B")
 index = qwen.encode(docs, prompt="", normalize_embeddings=True)
 
-# Session to session: match index formatting and omit the query itself.
-similar = index[0] @ index[1:].T
+# Incoming session: reuse the index formatting and prompt.
+incoming = ["add to cart", "place order"]
+similar_query = qwen.encode(
+    [serialize(incoming)], prompt="", normalize_embeddings=True,
+)
+similar = similar_query @ index.T
 
 # Natural language to session: instruct the query and reuse the same index.
-task = "Retrieve event sequences matching the event order and time gaps in the query."
+task = "Retrieve sessions that match the event names and order described in the query."
 query = qwen.encode(
-    ["Find sessions where an order was placed within one minute after adding to cart"],
+    ["Find sessions where adding to cart came before placing an order"],
     prompt=f"Instruct: {task}\nQuery: ",
     normalize_embeddings=True,
 )
 search = query @ index.T
 ```
 
-A dot product between unit vectors equals cosine similarity. Start with 1024 dimensions, then compare `encode(..., truncate_dim=256, normalize_embeddings=True)` on both queries and index entries. Do not mix widths. If “within one minute” is a hard condition, compute the actual gap between the two events and filter or verify against it. A vector score does not guarantee a boundary between `60s` and `61s`.
+**Integration:** Batch-encode historical sessions offline and store each vector with its `session_id`. Keep the original event list for verification. At query time, encode the incoming list in the same format and retrieve the top K vectors by dot product, which equals cosine similarity for unit vectors. Exclude the query's `session_id` if it is already indexed. Pin the event vocabulary, model revision, and windowing policy. Start with 1024 dimensions; if you try `truncate_dim=256`, use that width on both sides. Split long sessions at event boundaries to avoid truncating key events.
+
+Sessions with reversed order can still score similarly. If adding to cart before ordering is a strict requirement, check the original list for an ordered pair. A condition such as “within one minute” cannot be recovered from names alone.
 
 ### Options 2 and 3: MiniLM and BGE-M3
 
