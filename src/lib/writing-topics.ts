@@ -29,6 +29,7 @@ export const writingTopics = [
     zh: '表征学习与可解释性',
     en: 'Representation learning and interpretability',
     articles: [
+      'open-embeddings-across-five-modalities',
       'contrastive-learning-negatives-and-geometry',
       'graph-message-passing-and-bottlenecks',
       'platonic-representation-jepa',
