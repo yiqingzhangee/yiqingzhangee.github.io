@@ -1,5 +1,6 @@
 ---
 import HomePage from '../../components/HomePage.astro';
+import HomePerson from '../../components/HomePerson.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { chineseHomeDescription, profileByLocale, type Locale } from '../../data/profile';
 
@@ -14,5 +15,6 @@ const description = lang === 'zh' ? chineseHomeDescription : profile.intro;
 ---
 
 <BaseLayout title={`${profile.displayName} | ${profile.role}`} description={description} lang={lang}>
+  <HomePerson slot="head" />
   <HomePage lang={lang} />
 </BaseLayout>

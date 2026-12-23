@@ -31,6 +31,20 @@ const footerCopy = lang === 'zh'
   <body>
     <SiteHeader lang={lang} />
     <main class="site-main"><slot /></main>
-    <footer class="site-footer"><div class="shell">© {new Date().getFullYear()} · {footerCopy}</div></footer>
+    <footer class="site-footer">
+      <div class="shell">
+        © {new Date().getFullYear()} · {footerCopy}
+        {import.meta.env.PROD && (
+          <span id="busuanzi_container_site_pv" style="display: none;">
+            <span aria-hidden="true"> · </span>
+            {lang === 'zh' ? '全站访问量：' : 'Site views: '}
+            <span id="busuanzi_value_site_pv"></span>
+          </span>
+        )}
+      </div>
+    </footer>
+    {import.meta.env.PROD && (
+      <script is:inline async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    )}
   </body>
 </html>

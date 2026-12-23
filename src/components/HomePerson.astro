@@ -1,0 +1,17 @@
+---
+import { profileByLocale } from '../data/profile';
+
+const { zh, en } = profileByLocale;
+const url = new URL('/', Astro.site ?? Astro.url.origin);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': new URL('#person', url).href,
+  name: zh.name,
+  alternateName: en.name,
+  url: url.href,
+  sameAs: [zh.links.scholar, zh.links.github],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(person).replace(/</g, '\\u003c')} />
