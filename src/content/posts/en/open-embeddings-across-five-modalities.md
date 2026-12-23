@@ -1,6 +1,6 @@
 ---
 title: "Choosing Open-Weight Embeddings for Text, Images, Video, Audio, and Time Series"
-description: "A practical comparison of downloadable checkpoints, feature extraction, and evaluation across five modalities, with baselines and a plan for testing on your own data."
+description: "Compare open-weight models for text, images, video, audio, and sequences, with separate guidance for numeric time series and discrete event logs."
 date: 2026-12-23T15:58:13+08:00
 lang: en
 translationKey: open-embeddings-across-five-modalities
@@ -22,6 +22,7 @@ An embedding pipeline makes four decisions: how to prepare the input, how to enc
 | Find an action or search for a moment in video | Start with frames; VideoMAE for research, then V-JEPA 2 or Qwen3-VL as the task demands | Framewise image embeddings under the same frame budget |
 | Search by what an audio clip sounds like | CLAP HTSAT Unfused; HuBERT or wav2vec 2.0 for speech features | Fixed windows; test ASR plus text embeddings for spoken meaning |
 | Find numeric sequences with similar shapes or states | MOMENT, Chronos‑2 encoder | Summary statistics, standardized Euclidean distance, or DTW |
+| Find similar behavior or process paths in event logs | Transition counts and frozen MiniLM; try FIM-PP or a small GRU when timing matters | Shuffle events, remove time gaps, and keep the observation window fixed |
 
 Within-modality search can use independent indexes. Cross-modal dot products require encoders trained or otherwise aligned to share a space, such as the paired image and text branches of SigLIP 2. Another approach is to search separate indexes and fuse ranks. Normalizing all vectors to unit length does not make their scores interchangeable.
 
@@ -98,7 +99,7 @@ For CLAP, prepare 48 kHz input with the checkpoint processor and use `get_audio_
 
 AudioCaps or Clotho gives a starting point for caption-to-audio and audio-to-caption retrieval. ESC-50 provides a classification check under its published folds. Evaluate speech-content retrieval on transcript relevance, rather than assuming a low word error rate guarantees a good ranking. For long recordings, compare whole-clip pooling with overlapping windows and the best window score. Split by original recording where possible, so excerpts of a single source do not appear on both sides.
 
-## 6. Sequences: forecasting skill does not establish retrieval quality
+## 6. Numeric time series: forecasting skill does not establish retrieval quality
 
 Here “sequence” means numeric time series with regular sampling or a defensible alignment. Decide if relevance depends on shape, absolute amplitude, phase, trend, or predictive behavior. Two vibration traces with the same shape and a tenfold difference in amplitude can be positives for pattern matching and negatives for a machine-state diagnosis.
 
@@ -110,9 +111,24 @@ Here “sequence” means numeric time series with regular sampling or a defensi
 
 The [Chronos‑2 forecasting results][chronos-paper] and the [tasks studied for MOMENT][moment-paper] tell you why each encoder deserves a test. They do not establish retrieval quality for an arbitrary pooling rule. A nearest-neighbor classifier or frozen probe on named UCR/UEA splits is one check. A separate graded retrieval set is needed when “similar” has a task-specific meaning. Split by entity and time to prevent overlapping windows or nearby observations from appearing across splits. Report performance on missing samples, short windows, and scale changes. When absolute magnitude matters, keep separately calibrated amplitude features.
 
-Clickstreams, transactions, and operational logs are discrete event sequences. The checkpoints above make no general claim about them. Start with event n-grams, transition counts, and elapsed-time features; compare a frozen text encoder on a readable serialization. Check that serialization preserves ordering, timing, and rare events. If those determine the result, an encoder trained to model event types and time differences may be a better investment than a larger generic text encoder.
+## 7. Event sequences: preserve type, order, and elapsed time
 
-## 7. Turn the shortlist into a controlled experiment
+Clickstreams, orders, and process logs record what happened and when. The observations need not be evenly spaced. Represent an event as `(event type, time since the previous event, optional attributes)`. “View → add to cart → order” and “view → order → add to cart” have the same event counts, yet describe different paths. Even with the same order, buying ten seconds after adding an item to the cart may call for different neighbors than buying three days later. Passing integer event IDs directly to a numeric time-series model imposes a magnitude relationship those IDs do not have.
+
+| Approach | Weights, size, and license | Vector extraction |
+|---|---|---|
+| Counts and transitions | No neural parameters | Concatenate event frequencies, directed adjacent-event counts, and gap buckets grouped by event type. Start with cosine similarity |
+| [Multilingual MiniLM-L12][minilm] | 118M, Apache-2.0, downloadable | Serialize types and gaps into short text with a fixed vocabulary, then extract a 384-dimensional vector. Window sequences over the default 128 tokens to avoid silently dropping key events |
+| [FIM-PP][fim] | About 16.1M from Hub weight metadata, MIT, downloadable; this checkpoint supports up to 22 event marks | The native output is conditional intensity. Fix the support set, event vocabulary, time unit, and future time grid, then flatten the predicted intensities into a derived vector |
+| Small GRU or [RecBole SASRec][sasrec] | Requires training; size depends on vocabulary and hidden width. RecBole's implementation is MIT | A GRU can add event and gap embeddings and return the last valid hidden state. SASRec suits item-ID histories: use the last valid position's vector. Its standard implementation uses positions and does not directly encode elapsed time |
+
+At 16.1M parameters, FIM-PP is smaller than MiniLM, but its vector describes a different relationship: which events are likely to happen next and on what timescale. MiniLM can instead compare the meanings of event labels and descriptions. The intensity vector has one entry for every combination of event type and time grid point. If you use cosine distance, retain total intensity as a separate feature and test whether it matters: normalization can erase a change in overall activity. Keep the support set fixed and exclude information after the query cutoff. The model card's loading workflow runs custom code; inspect the implementation and pin the revision for reproducibility.
+
+The [FIM-PP paper][fim-paper] studies conditional intensity inference across processes. The [FEP preprint][fep] evaluates next-event category and time on 50 held-out logs and reports that FEP leads the foundation models it compares. Its FIM-PP comparison maps tail activities to “other” when the dataset exceeds the 22-mark limit. These are event prediction results, so they do not rank embeddings for similarity search. For opaque identifiers, start with counts and then test a small GRU. For example, with 512 event types, 16 gap buckets, and input and hidden widths of 64, additive embeddings and one biased PyTorch GRU layer yield about **59,000 encoder parameters**, excluding the prediction head. This is a configuration estimate, not a pretrained checkpoint or a benchmark result.
+
+For retrieval, start with a public process log such as [BPI Challenge 2012][bpi]. Query with the prefix observed up to a cutoff. Decide whether relevance means the same process branch, a similar pace, or the same eventual outcome. Keep prefixes of a case within one split, separate train and test by time, and hold the candidate pool fixed for Recall@10 and nDCG@10. Run one control that permutes events without changing counts and another that changes elapsed times without reordering events. Use the smallest method that meets the quality and cost targets on the slices that matter.
+
+## 8. Turn the shortlist into a controlled experiment
 
 1. **Record the embedding contract.** Pin weights, code, and licenses. Record input units, crop or slice strategy, feature layer, pooling, normalization, dimensions, and distance function. Treat changes to the query template or window definition as separate runs.
 2. **Control the data and the search.** Start with a small public benchmark to validate the extraction path, then use an annotated sample with your own relevance rules. Hold splits and candidate pools fixed. Measure exact vector search before approximate nearest neighbors so the index does not obscure the encoder comparison.
@@ -123,13 +139,14 @@ For an illustrative million float32 vectors, 1024 dimensions take about 4.10 GB 
 
 The useful output is a small decision table per task: checkpoint, extraction rule, common failures, and the cost of improving them. With that evidence, decide which tasks benefit from a shared space and which need an independent encoder and index.
 
-## 8. Public sources
+## 9. Public sources
 
 - Text: [MTEB][mteb], [Qwen3-Embedding model card][qwen], [BGE-M3 model card][bge], and [EmbeddingGemma technical report][gemma-paper].
 - Images: [DINOv2 paper][dino-paper], [SigLIP 2 paper][siglip-paper], and [DINOv3 weights and license][dino3].
 - Video: [V-JEPA 2 paper][vj-paper], [V-JEPA 2 Transformers feature API][vj-doc], and the [Qwen3-VL-Embedding report][qvl-paper] and [evaluation table][qvl].
 - Audio: [CLAP checkpoint and extraction example][clap], [wav2vec 2.0 paper][w2v-paper], and [MERT weights and license][mert].
 - Time series: [MOMENT paper][moment-paper] and [encoder implementation][moment-code]; [Chronos‑2 paper][chronos-paper] and [feature extraction source][chronos-code].
+- Event sequences: [FIM-PP weights][fim] and [paper][fim-paper], [FEP cross-log evaluation][fep], [RecBole SASRec][sasrec], and the [BPI Challenge 2012 log][bpi].
 
 [qwen]: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
 [bge]: https://huggingface.co/BAAI/bge-m3
@@ -164,3 +181,8 @@ The useful output is a small decision table per task: checkpoint, extraction rul
 [chronos]: https://huggingface.co/amazon/chronos-2
 [chronos-paper]: https://arxiv.org/abs/2510.15821
 [chronos-code]: https://github.com/amazon-science/chronos-forecasting/blob/main/src/chronos/chronos2/pipeline.py
+[fim]: https://huggingface.co/FIM4Science/fim-pp
+[fim-paper]: https://openreview.net/forum?id=h9HwUAODFP
+[fep]: https://arxiv.org/abs/2610.17503
+[sasrec]: https://recbole.io/docs/recbole/recbole.model.sequential_recommender.sasrec.html
+[bpi]: https://doi.org/10.4121/uuid:3926db30-f712-4394-aebc-75976070e91f
