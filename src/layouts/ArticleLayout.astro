@@ -16,6 +16,8 @@ const translation = await getTranslation(kind, entry.data.translationKey, otherL
 const sections = Astro.props.headings?.filter(({ depth }) => depth === 2) ?? [];
 const zh = entry.data.lang === 'zh';
 const source = articleSource(entry.data.translationKey, entry.data.lang);
+const viewPath = articlePath(kind, entry.data.lang, entry.id);
+const viewsApi = import.meta.env.PROD && import.meta.env.PUBLIC_ARTICLE_VIEWS_URL;
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.description} lang={entry.data.lang}>
@@ -24,7 +26,14 @@ const source = articleSource(entry.data.translationKey, entry.data.lang);
       <p class="kicker">{kind === 'posts' ? (entry.data.lang === 'zh' ? '技术文章' : 'Technical writing') : (entry.data.lang === 'zh' ? '综述' : 'Review')}</p>
       <h1>{entry.data.title}</h1>
       <p class="description">{entry.data.description}</p>
-      <p class="article-meta">{entry.data.date.toLocaleDateString(entry.data.lang === 'zh' ? 'zh-CN' : 'en-US')} · {entry.data.tags.join(' · ')}</p>
+      <p class="article-meta">
+        {entry.data.date.toLocaleDateString(entry.data.lang === 'zh' ? 'zh-CN' : 'en-US')} · {entry.data.tags.join(' · ')}
+        {kind === 'posts' && import.meta.env.PROD && (
+          <span id="busuanzi_container_page_pv" style="display: none;">
+            · {zh ? '阅读量：' : 'Views: '}<span id="busuanzi_value_page_pv"></span>
+          </span>
+        )}
+      </p>
       <span class:list={['article-source', { 'article-source-internal': source.internal }]}>{source.label}</span>
       {translation && <a class="translation" href={articlePath(kind, otherLang, translation.id)}>{otherLang === 'zh' ? '阅读中文版本 →' : 'Read in English →'}</a>}
     </header>
@@ -34,4 +43,14 @@ const source = articleSource(entry.data.translationKey, entry.data.lang);
     </nav>}
     <div class="prose"><slot /></div>
   </article>
+  {kind === 'posts' && viewsApi && <span hidden data-article-view={viewPath} data-views-api={viewsApi}></span>}
 </BaseLayout>
+
+<script>
+  const counter = document.querySelector<HTMLElement>('[data-article-view]');
+  if (counter?.dataset.viewsApi && counter.dataset.articleView) {
+    const url = new URL(`${counter.dataset.viewsApi.replace(/\/+$/, '')}/view`);
+    url.searchParams.set('path', counter.dataset.articleView);
+    void fetch(url, { method: 'POST', credentials: 'omit', keepalive: true }).catch(() => {});
+  }
+</script>

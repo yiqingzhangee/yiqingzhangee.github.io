@@ -1,7 +1,7 @@
 ---
 title: "开源权重 Embedding 选型：文本、图片、视频、音频与时间序列"
 description: "比较五种模态的可下载模型、向量提取方式与公开评测，说明什么时候该换模型、保留局部特征，或给检索加一条独立通道。"
-date: 2026-12-23
+date: 2026-12-23T15:58:13+08:00
 lang: zh
 translationKey: open-embeddings-across-five-modalities
 tags: [Embedding, Representation Learning, Multimodal AI, Retrieval]

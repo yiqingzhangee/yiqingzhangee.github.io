@@ -1,0 +1,12 @@
+{
+  "name": "blog-article-views",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "vars": {
+    "BLOG_ORIGIN": "https://yiqingzhangee.github.io"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ARTICLE_VIEWS", "class_name": "ArticleViews" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ArticleViews"] }]
+}

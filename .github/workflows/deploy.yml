@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE_URL: https://${{ github.repository_owner }}.github.io
+      PUBLIC_ARTICLE_VIEWS_URL: ${{ vars.PUBLIC_ARTICLE_VIEWS_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

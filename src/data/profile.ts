@@ -23,7 +23,6 @@ export interface LocaleCopy {
   actions: {
     viewWork: string;
     email: string;
-    readArticle: string;
     viewPaper: string;
   };
   contact: {
@@ -72,14 +71,6 @@ export interface Toolkit {
   items: readonly string[];
 }
 
-export interface FeaturedWriting {
-  title: string;
-  description: string;
-  href: string;
-  image: string;
-  imageAlt: string;
-}
-
 export interface ProfileContent {
   locale: Locale;
   copy: LocaleCopy;
@@ -96,7 +87,6 @@ export interface ProfileContent {
   education: readonly Education[];
   publications: readonly Publication[];
   toolkit: readonly Toolkit[];
-  featuredWriting: FeaturedWriting;
 }
 
 const links: ProfileLinks = {
@@ -198,7 +188,6 @@ export const profileByLocale: Record<Locale, ProfileContent> = {
       actions: {
         viewWork: '查看代表工作',
         email: '邮件联系',
-        readArticle: '阅读全文',
         viewPaper: '查看论文',
       },
       contact: {
@@ -326,13 +315,6 @@ export const profileByLocale: Record<Locale, ProfileContent> = {
         items: ['Spark', 'Hive', 'Distributed Training', 'Online/Offline Feature Pipelines'],
       },
     ],
-    featuredWriting: {
-      title: 'AI 智能体全生命周期智能攻防体系',
-      description: '从模型安全到行动控制面：以全生命周期门禁、模型外控制平面与持续 TEVV 治理企业级 AI 智能体。',
-      href: '/zh/reviews/enterprise-agent-security-lifecycle/',
-      image: '/images/reviews/agent-security/agent-security-lifecycle-gates-zh.png',
-      imageAlt: 'AI 智能体全生命周期安全门禁示意图',
-    },
   },
   en: {
     locale: 'en',
@@ -357,7 +339,6 @@ export const profileByLocale: Record<Locale, ProfileContent> = {
       actions: {
         viewWork: 'View selected work',
         email: 'Email me',
-        readArticle: 'Read the article',
         viewPaper: 'View paper',
       },
       contact: {
@@ -488,13 +469,5 @@ export const profileByLocale: Record<Locale, ProfileContent> = {
         items: ['Spark', 'Hive', 'Distributed Training', 'Online/Offline Feature Pipelines'],
       },
     ],
-    featuredWriting: {
-      title: 'Lifecycle Security for AI Agents: An Intelligent Offense-and-Defense Framework',
-      description:
-        'From model security to an action control plane: lifecycle gates, model-external controls, and continuous TEVV for enterprise AI agents.',
-      href: '/en/reviews/enterprise-agent-security-lifecycle/',
-      image: '/images/reviews/agent-security/agent-security-lifecycle-gates-en.png',
-      imageAlt: 'Lifecycle security gates for enterprise AI agents',
-    },
   },
 };

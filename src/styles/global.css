@@ -310,8 +310,7 @@ h3 {
 
 .impact-list h3,
 .timeline h3,
-.publication-list h3,
-.writing-feature h3 {
+.publication-list h3 {
   font-size: clamp(1.35rem, 2.5vw, 2.2rem);
   line-height: 1.15;
   margin-bottom: 0.65rem;
@@ -320,7 +319,6 @@ h3 {
 .impact-list p,
 .timeline p,
 .publication-list p,
-.writing-feature p,
 .research-summary,
 .contact-grid > div > p {
   font-size: 1rem;
@@ -410,54 +408,6 @@ h3 {
   font-size: 0.95rem;
   line-height: 1.65;
   margin: 0.7rem 0 0;
-}
-
-.writing-feature {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  border-top: 1px solid var(--graphite);
-}
-
-.writing-feature > * {
-  min-width: 0;
-}
-
-.article-preview-media {
-  background: var(--teal-deep);
-  border-right: 1px solid var(--graphite);
-  display: block;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.article-preview-media img {
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  width: 100%;
-}
-
-.writing-feature-copy {
-  align-self: center;
-  padding: clamp(1.5rem, 3vw, 3rem);
-}
-
-.writing-feature-copy .article-type {
-  margin-bottom: 1rem;
-}
-
-.writing-feature-copy h3 a {
-  text-decoration: none;
-}
-
-.writing-feature-copy h3 a:hover,
-.writing-feature-copy h3 a:focus-visible {
-  color: var(--signal-red);
-  text-decoration: underline;
-}
-
-.writing-feature-copy > p:not(.article-type) {
-  color: var(--muted);
-  margin-bottom: 1.5rem;
 }
 
 .contact-band {
@@ -765,18 +715,12 @@ h3 {
 
   .hero-grid,
   .research-grid,
-  .contact-grid,
-  .writing-feature {
+  .contact-grid {
     grid-template-columns: 1fr;
   }
 
   .evidence-rail {
     max-width: none;
-  }
-
-  .article-preview-media {
-    border-bottom: 1px solid var(--graphite);
-    border-right: 0;
   }
 
   .impact-list li {

@@ -1,5 +1,6 @@
 ---
 import { profileByLocale, type Locale } from '../data/profile';
+import { articlePath, getArticles } from '../lib/content';
 
 interface Props {
   lang: Locale;
@@ -8,6 +9,8 @@ interface Props {
 const { lang } = Astro.props;
 const profile = profileByLocale[lang];
 const isChinese = lang === 'zh';
+const viewsApi = import.meta.env.PROD && import.meta.env.PUBLIC_ARTICLE_VIEWS_URL;
+const posts = await getArticles('posts', lang);
 const labels = {
   evidence: isChinese ? '经历与研究背景' : 'Experience and research background',
   publications: isChinese ? '公开发表' : 'Selected papers',
@@ -105,17 +108,21 @@ const labels = {
     <div class="shell">
       <p class="eyebrow">04</p>
       <h2 id="writing-title">{profile.copy.sections.writing}</h2>
-      <article class="writing-feature">
-        <a class="article-preview-media" href={profile.featuredWriting.href}>
-          <img src={profile.featuredWriting.image} alt={profile.featuredWriting.imageAlt} />
-        </a>
-        <div class="writing-feature-copy">
-          <p class="article-type">{isChinese ? '专题综述' : 'Featured review'}</p>
-          <h3><a href={profile.featuredWriting.href}>{profile.featuredWriting.title}</a></h3>
-          <p>{profile.featuredWriting.description}</p>
-          <a class="text-link" href={profile.featuredWriting.href}>{profile.copy.actions.readArticle} <span aria-hidden="true">-&gt;</span></a>
-        </div>
-      </article>
+      <div data-daily-writing={lang} data-views-api={viewsApi || undefined}>
+        <article class="daily-writing">
+          <h3 class="eyebrow">{isChinese ? '今日最热' : 'Most read today'}</h3>
+          <a data-daily-link hidden></a>
+          <span class="article-meta" data-daily-count>{isChinese ? '暂无阅读统计' : 'No view data available'}</span>
+        </article>
+        <article class="daily-writing">
+          <h3 class="eyebrow">{isChinese ? '今日最新' : 'Latest today'}</h3>
+          <a data-latest-link hidden></a>
+          <span class="article-meta" data-latest-empty>{isChinese ? '今日暂无新文章' : 'No new posts today'}</span>
+        </article>
+        <template>
+          {posts.map((post) => <a href={articlePath('posts', lang, post.id)} data-date={post.data.date.toISOString()}>{post.data.title}</a>)}
+        </template>
+      </div>
     </div>
   </section>
 
@@ -136,3 +143,66 @@ const labels = {
     </div>
   </section>
 </div>
+
+<script>
+  type Ranking = { path: string; views: number };
+  const card = document.querySelector<HTMLElement>('[data-daily-writing]');
+  if (card) {
+    const posts = Array.from(card.querySelector('template')?.content.querySelectorAll('a') ?? []);
+    const now = new Date();
+    const formatDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' });
+    const today = formatDay.format(now);
+    const latest = posts.find((post) => {
+      const date = new Date(post.dataset.date ?? '');
+      return date <= now && formatDay.format(date) === today;
+    });
+    const latestLink = card.querySelector<HTMLAnchorElement>('[data-latest-link]');
+    const latestEmpty = card.querySelector<HTMLElement>('[data-latest-empty]');
+    if (latest && latestLink && latestEmpty) {
+      latestLink.href = latest.getAttribute('href') ?? '';
+      latestLink.textContent = latest.textContent;
+      latestLink.hidden = false;
+      latestEmpty.hidden = true;
+    }
+
+    if (card.dataset.viewsApi) {
+      const url = new URL(`${card.dataset.viewsApi.replace(/\/+$/, '')}/top`);
+      url.searchParams.set('lang', card.dataset.dailyWriting ?? '');
+      void fetch(url, { credentials: 'omit' }).then(async (response) => {
+        if (!response.ok) return;
+        const rows: Ranking[] = await response.json();
+        const link = card.querySelector<HTMLAnchorElement>('[data-daily-link]');
+        const count = card.querySelector('[data-daily-count]');
+        if (!Array.isArray(rows) || !link || !count) return;
+        const chinese = card.dataset.dailyWriting === 'zh';
+        const byPath = new Map(posts.map((post) => [post.getAttribute('href'), post.textContent]));
+        const top = rows.find(({ path, views }) => byPath.has(path) && Number.isSafeInteger(views) && views > 0);
+        if (!top) {
+          count.textContent = chinese ? '今日暂无阅读记录' : 'No reads yet today';
+          return;
+        }
+        link.href = top.path;
+        link.textContent = byPath.get(top.path) ?? '';
+        link.hidden = false;
+        const formatted = top.views.toLocaleString(card.dataset.dailyWriting);
+        count.textContent = chinese ? `今日 ${formatted} 次阅读` : `${formatted} views today`;
+      }).catch(() => {});
+    }
+  }
+</script>
+
+<style is:global>
+  .daily-writing {
+    border-top: 1px solid var(--rule);
+    padding-block: 1.2rem;
+  }
+
+  .daily-writing h3 {
+    margin-bottom: 0.4rem;
+  }
+
+  .daily-writing .article-meta:not([hidden]) {
+    display: block;
+    margin-top: 0.4rem;
+  }
+</style>

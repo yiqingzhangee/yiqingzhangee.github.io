@@ -1,7 +1,7 @@
 ---
 title: "Choosing Open-Weight Embeddings for Text, Images, Video, Audio, and Time Series"
 description: "A practical comparison of downloadable checkpoints, feature extraction, and evaluation across five modalities, with baselines and a plan for testing on your own data."
-date: 2026-12-23
+date: 2026-12-23T15:58:13+08:00
 lang: en
 translationKey: open-embeddings-across-five-modalities
 tags: [Embedding, Representation Learning, Multimodal AI, Retrieval]
