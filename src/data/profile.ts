@@ -202,7 +202,7 @@ export const profileByLocale: Record<Locale, ProfileContent> = {
     summary:
       '我是一名风险智能技术负责人，长期关注如何把图挖掘、机器学习和大模型能力转化为可持续运行的真实风控系统。',
     links,
-    evidence: ['ByteDance / TikTok', 'Ant Group', 'Fudan University', 'Hong Kong Baptist University'],
+    evidence: ['ByteDance / TikTok', 'Ant Group', 'Hong Kong Baptist University', 'Fudan University'],
     selectedImpact: [
       {
         title: '多模态审核模型对抗评测与分层防御',
@@ -354,7 +354,7 @@ export const profileByLocale: Record<Locale, ProfileContent> = {
     summary:
       'I lead risk-intelligence work that turns graph mining, machine learning, and large-model capabilities into production systems that can improve continuously.',
     links,
-    evidence: ['ByteDance / TikTok', 'Ant Group', 'Fudan University', 'Hong Kong Baptist University'],
+    evidence: ['ByteDance / TikTok', 'Ant Group', 'Hong Kong Baptist University', 'Fudan University'],
     selectedImpact: [
       {
         title: 'Adversarial evaluation and layered defense',
