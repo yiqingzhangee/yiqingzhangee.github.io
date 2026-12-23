@@ -539,8 +539,8 @@ h3 {
   text-decoration: none;
 }
 
-.article-list a:hover h2,
-.article-list a:focus-visible h2 {
+.article-list a:hover :is(h2, h3),
+.article-list a:focus-visible :is(h2, h3) {
   color: var(--signal-red);
 }
 
@@ -549,17 +549,33 @@ h3 {
   font: 0.68rem/1.5 var(--mono);
 }
 
-.article-list h2 {
+.article-list :is(h2, h3) {
   font-size: clamp(1.3rem, 2.7vw, 2.2rem);
   line-height: 1.15;
   margin: 0;
 }
 
-.article-list h2 + p {
+.article-list :is(h2, h3) + p {
   color: var(--muted);
   font-size: 0.92rem;
   line-height: 1.55;
   margin: 0.5rem 0 0;
+}
+
+.article-source {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.16rem 0.45rem;
+  border: 1px solid var(--rule);
+  color: var(--teal-deep);
+  background: var(--paper-deep);
+  font: 500 0.72rem/1.35 var(--mono);
+}
+
+.article-source-internal {
+  color: #774616;
+  background: #f4e9d9;
+  border-color: #cfb899;
 }
 
 .article {

@@ -2,6 +2,7 @@
 import ArticleList from '../../../components/ArticleList.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getWriting, type Locale } from '../../../lib/content';
+import { writingTopics } from '../../../lib/writing-topics';
 
 export function getStaticPaths() {
   return ['zh', 'en'].map((lang) => ({ params: { lang } }));
@@ -10,6 +11,13 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 if (lang !== 'zh' && lang !== 'en') return Astro.redirect('/');
 const writing = await getWriting(lang);
+const topicByArticle = new Map(writingTopics.flatMap(({ id, articles }) =>
+  articles.map((key) => [key, id] as const)
+));
+const groups = writingTopics.map((topic) => ({
+  ...topic,
+  entries: writing.filter(({ data }) => (topicByArticle.get(data.translationKey) ?? 'other') === topic.id),
+})).filter(({ entries }) => entries.length > 0);
 const title = lang === 'zh' ? '写作' : 'Writing';
 const lede = lang === 'zh'
   ? '技术文章、研究综述与工作笔记。'
@@ -21,6 +29,63 @@ const lede = lang === 'zh'
     <p class="kicker">{lang === 'zh' ? '知识库' : 'Notebook'}</p>
     <h1 class="page-title">{title}</h1>
     <p class="page-lede">{lede}</p>
-    <ArticleList entries={writing} lang={lang} />
+    <nav class="topic-index" aria-label={lang === 'zh' ? '按主题浏览' : 'Browse by topic'}>
+      <ul>
+        {groups.map((group) => (
+          <li><a href={`#topic-${group.id}`}>{group[lang]} <span>· {group.entries.length}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+    {groups.map((group) => (
+      <section class="topic-group" id={`topic-${group.id}`} aria-labelledby={`heading-${group.id}`}>
+        <h2 id={`heading-${group.id}`}>{group[lang]}</h2>
+        <ArticleList entries={group.entries} lang={lang} grouped />
+      </section>
+    ))}
   </section>
 </BaseLayout>
+
+<style>
+  .topic-index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+  }
+
+  .topic-index a {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--rule);
+    color: var(--teal);
+    font-size: 0.86rem;
+    text-decoration: none;
+  }
+
+  .topic-index a:hover {
+    background: var(--paper-deep);
+  }
+
+  .topic-index span {
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .topic-group {
+    margin-top: 2.8rem;
+    scroll-margin-top: 8rem;
+  }
+
+  .topic-group h2 {
+    color: var(--teal-deep);
+    font-size: clamp(1.6rem, 4vw, 2.55rem);
+    line-height: 1.15;
+    margin-bottom: 0.7rem;
+  }
+
+  .topic-group :global(.article-list) {
+    margin-top: 0;
+  }
+</style>

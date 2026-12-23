@@ -297,6 +297,34 @@ for (const [route, html] of [
   );
 }
 
+for (const [lang, writing, posts, reviews, internal, interest] of [
+  ['zh', zhWriting, zhPosts, zhReviews, '内部转载', '我的关注'],
+  ['en', enWriting, enPosts, enReviews, 'Internal reprint', 'My interests'],
+]) {
+  const sections = [...writing.matchAll(/<section\b[^>]*\bid="(topic-[^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  assert.ok(sections.length > 1, `${lang} Writing must group articles by topic`);
+  for (const [, id, section] of sections) {
+    assert.ok(writing.includes(`href="#${id}"`), `${lang} Writing must link to ${id}`);
+    assertWritingListDescriptions(`${lang}#${id}`, section);
+  }
+
+  const articleLinks = (html) => [...html.matchAll(/href="(\/(?:zh|en)\/(?:posts|reviews)\/[^"]+)"/g)]
+    .map(([, href]) => href);
+  const rows = sections.flatMap(([, , section]) => [...section.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)]
+    .map(([, row]) => row));
+  assert.deepEqual(rows.flatMap(articleLinks).sort(), [...articleLinks(posts), ...articleLinks(reviews)].sort(),
+    `${lang} Writing must show every article exactly once`);
+  for (const row of rows) {
+    const [href] = articleLinks(row);
+    const labels = [internal, interest].filter((label) => row.includes(`>${label}</span>`));
+    assert.equal(labels.length, 1, `${href} must show exactly one source label`);
+    const detail = await readFile(new URL(`${href.slice(1)}index.html`, distDirectory), 'utf8');
+    assert.ok(detail.includes(`>${labels[0]}</span>`), `${href} must show the same source label in its header`);
+  }
+  assert.ok(rows.some((row) => row.includes('platonic-representation-jepa') && row.includes(`>${internal}</span>`)));
+  assert.ok(rows.some((row) => row.includes('rule-conditioned-moderation-paper-survey') && row.includes(`>${interest}</span>`)));
+}
+
 assert.doesNotMatch(
   zhPosts,
   /从一篇文章开始：双语技术博客的最小工作流/,

@@ -1,12 +1,15 @@
 ---
 import { articlePath, type Locale, type WritingEntry } from '../lib/content';
+import { articleSource } from '../lib/writing-topics';
 
 interface Props {
   entries: WritingEntry[];
   lang: Locale;
+  grouped?: boolean;
 }
 
-const { entries, lang } = Astro.props;
+const { entries, lang, grouped = false } = Astro.props;
+const Heading = grouped ? 'h3' : 'h2';
 const labels = lang === 'zh'
   ? { posts: '技术文章', reviews: '综述' }
   : { posts: 'Technical writing', reviews: 'Review' };
@@ -14,16 +17,18 @@ const dateLocale = lang === 'zh' ? 'zh-CN' : 'en-US';
 ---
 
 <ul class="article-list">
-  {entries.map((entry) => (
-    <li>
+  {entries.map((entry) => {
+    const source = articleSource(entry.data.translationKey, lang);
+    return <li>
       <a href={articlePath(entry.kind, lang, entry.id)}>
         <span class="article-meta">{entry.data.date.toLocaleDateString(dateLocale)}</span>
         <div>
-          <h2>{entry.data.title}</h2>
+          <Heading>{entry.data.title}</Heading>
           <p>{entry.data.description}</p>
+          <span class:list={['article-source', { 'article-source-internal': source.internal }]}>{source.label}</span>
         </div>
         <span class="article-type">{labels[entry.kind]}</span>
       </a>
-    </li>
-  ))}
+    </li>;
+  })}
 </ul>
