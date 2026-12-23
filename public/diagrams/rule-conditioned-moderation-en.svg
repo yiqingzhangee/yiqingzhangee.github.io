@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1320" viewBox="0 0 1380 1320" role="img" aria-labelledby="title desc">
+<title id="title">Rule-conditioned moderation: where do nine papers contribute?</title>
+<desc id="desc">A module-aligned survey · Public research · Checked 2026-12-23. Orange indicates training or adaptation, blue indicates policy input or diagnostic evaluation. Dashed SJR arrow indicates training reward feedback. See article text for full comparison.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#71827b" stroke-width="1.3"/></marker><marker id="feedback" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#be6f26" stroke-width="1.3"/></marker></defs>
+<style>text{font-family:"Noto Sans SC","PingFang SC",Helvetica,sans-serif;fill:#252b2a}.name{font-size:19px;font-weight:700}.meta{font-size:12px;fill:#65736c}.cell{font-size:16px}.header{font-size:12px;font-weight:700;fill:#f5f3ed;letter-spacing:.4px}.legend{font-size:14px;fill:#586860}</style>
+<rect width="1380" height="1320" fill="#f5f3ed"/>
+<rect x="32" y="34" width="6" height="61" fill="#075f61"/>
+<text x="54" y="63" font-size="27" font-weight="700">Rule-conditioned moderation: where do nine papers contribute?</text>
+<text x="54" y="93" font-size="15" fill="#65736c">A module-aligned survey · Public research · Checked 2026-12-23</text>
+<rect x="32" y="121" width="1316" height="48" rx="4" fill="#075f61"/>
+<text class="header" x="46" y="151">WORK / STATUS</text>
+<text class="header" x="280" y="151">INPUTS / POLICIES</text>
+<text class="header" x="550" y="151">UNDERSTANDING / ADAPTATION</text>
+<text class="header" x="820" y="151">DECISIONS / OUTPUTS</text>
+<text class="header" x="1090" y="151">EVALUATION</text>
+<rect x="32" y="185" width="1316" height="107" rx="4" fill="#edf0eb"/>
+<text class="name" x="47" y="224">DECO</text><text class="meta" x="47" y="247">EMNLP Findings 2026 · accepted</text>
+<rect x="275" y="204" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="396.5" y="229" text-anchor="middle">Same text</text>
+<text class="cell" x="396.5" y="252" text-anchor="middle">different criteria</text>
+<path d="M522 235H537" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="545" y="204" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="666.5" y="229" text-anchor="middle">Content factors</text>
+<text class="cell" x="666.5" y="252" text-anchor="middle">for label construction</text>
+<path d="M792 235H807" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="815" y="204" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="936.5" y="229" text-anchor="middle">Criterion-conditioned</text>
+<text class="cell" x="936.5" y="252" text-anchor="middle">model predictions</text>
+<path d="M1062 235H1077" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1085" y="204" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="1206.5" y="229" text-anchor="middle">Same / different labels</text>
+<text class="cell" x="1206.5" y="252" text-anchor="middle">exact-pair evaluation</text>
+<rect x="32" y="304" width="1316" height="107" rx="4" fill="#faf9f5"/>
+<text class="name" x="47" y="343">PAM</text><text class="meta" x="47" y="366">COLM 2026</text>
+<rect x="275" y="323" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="396.5" y="348" text-anchor="middle">Policy specifications</text>
+<text class="cell" x="396.5" y="371" text-anchor="middle">prompt–response pairs</text>
+<path d="M522 354H537" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="545" y="323" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="666.5" y="348" text-anchor="middle">Generate and score</text>
+<text class="cell" x="666.5" y="371" text-anchor="middle">graded compliance data</text>
+<path d="M792 354H807" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="815" y="323" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="936.5" y="348" text-anchor="middle">Train compact filter</text>
+<text class="cell" x="936.5" y="371" text-anchor="middle">compliance scores</text>
+<path d="M1062 354H1077" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1085" y="323" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="1206.5" y="348" text-anchor="middle">PAMbench</text>
+<text class="cell" x="1206.5" y="371" text-anchor="middle">human-rated compliance</text>
+<rect x="32" y="423" width="1316" height="107" rx="4" fill="#edf0eb"/>
+<text class="name" x="47" y="462">SJR</text><text class="meta" x="47" y="485">2026 · preprint</text>
+<rect x="275" y="442" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="396.5" y="467" text-anchor="middle">Multimodal content</text>
+<text class="cell" x="396.5" y="490" text-anchor="middle">policy description</text>
+<path d="M522 473H537" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="545" y="442" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="666.5" y="467" text-anchor="middle">Content Model</text>
+<text class="cell" x="666.5" y="490" text-anchor="middle">structured text summary</text>
+<path d="M792 473H807" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="815" y="442" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="936.5" y="467" text-anchor="middle">Text Policy Model</text>
+<text class="cell" x="936.5" y="490" text-anchor="middle">policy verdict</text>
+<path d="M1062 473H1077" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1085" y="442" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="1206.5" y="467" text-anchor="middle">Decision correctness</text>
+<text class="cell" x="1206.5" y="490" text-anchor="middle">co-training / GRPO</text>
+<path d="M1206 506V521H666V506" fill="none" stroke="#be6f26" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#feedback)"/>
+<rect x="32" y="542" width="1316" height="107" rx="4" fill="#faf9f5"/>
+<text class="name" x="47" y="581">PolicyShiftGuard</text><text class="meta" x="47" y="604">2026 · preprint</text>
+<rect x="275" y="561" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="396.5" y="586" text-anchor="middle">Same image</text>
+<text class="cell" x="396.5" y="609" text-anchor="middle">active policy bundle</text>
+<path d="M522 592H537" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="545" y="561" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="666.5" y="586" text-anchor="middle">Randomized policy SFT</text>
+<text class="cell" x="666.5" y="609" text-anchor="middle">boundary-pair adaptation</text>
+<path d="M792 592H807" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="815" y="561" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="936.5" y="586" text-anchor="middle">Concise policy verdict</text>
+<text class="cell" x="936.5" y="609" text-anchor="middle">pass / block</text>
+<path d="M1062 592H1077" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1085" y="561" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="1206.5" y="586" text-anchor="middle">Held-out policies</text>
+<text class="cell" x="1206.5" y="609" text-anchor="middle">same-image policy shifts</text>
+<rect x="32" y="661" width="1316" height="107" rx="4" fill="#edf0eb"/>
+<text class="name" x="47" y="700">IPS</text><text class="meta" x="47" y="723">ACL Industry 2026</text>
+<rect x="275" y="680" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="396.5" y="705" text-anchor="middle">Short video</text>
+<text class="cell" x="396.5" y="728" text-anchor="middle">ancillary questions</text>
+<path d="M522 711H537" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="545" y="680" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="666.5" y="705" text-anchor="middle">Sequential QA process</text>
+<text class="cell" x="666.5" y="728" text-anchor="middle">fine-tuning supervision</text>
+<path d="M792 711H807" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="815" y="680" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="936.5" y="705" text-anchor="middle">Final moderation label</text>
+<text class="cell" x="936.5" y="728" text-anchor="middle">joint supervision</text>
+<path d="M1062 711H1077" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1085" y="680" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="1206.5" y="705" text-anchor="middle">Moderation benchmarks</text>
+<text class="cell" x="1206.5" y="728" text-anchor="middle">generated-label ablation</text>
+<rect x="32" y="780" width="1316" height="107" rx="4" fill="#faf9f5"/>
+<text class="name" x="47" y="819">ModQ</text><text class="meta" x="47" y="842">ICWSM 2026</text>
+<rect x="275" y="799" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="396.5" y="824" text-anchor="middle">Comment</text>
+<text class="cell" x="396.5" y="847" text-anchor="middle">full community rules</text>
+<path d="M522 830H537" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="545" y="799" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="666.5" y="824" text-anchor="middle">Extractive / choice QA</text>
+<text class="cell" x="666.5" y="847" text-anchor="middle">moderation-log training</text>
+<path d="M792 830H807" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="815" y="799" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="936.5" y="824" text-anchor="middle">Select violated rule</text>
+<text class="cell" x="936.5" y="847" text-anchor="middle">rule span or candidate</text>
+<path d="M1062 830H1077" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1085" y="799" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="1206.5" y="824" text-anchor="middle">Unseen communities</text>
+<text class="cell" x="1206.5" y="847" text-anchor="middle">unseen rules</text>
+<rect x="32" y="899" width="1316" height="107" rx="4" fill="#edf0eb"/>
+<text class="name" x="47" y="938">RuleSafe-VL</text><text class="meta" x="47" y="961">2026 · preprint</text>
+<rect x="275" y="918" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="396.5" y="943" text-anchor="middle">Image + text</text>
+<text class="cell" x="396.5" y="966" text-anchor="middle">atomic rules + context</text>
+<path d="M522 949H537" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="545" y="918" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="666.5" y="943" text-anchor="middle">Models under test</text>
+<text class="cell" x="666.5" y="966" text-anchor="middle">diagnostic prompting</text>
+<path d="M792 949H807" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="815" y="918" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="936.5" y="943" text-anchor="middle">Rule activation / relations</text>
+<text class="cell" x="936.5" y="966" text-anchor="middle">decision sufficiency</text>
+<path d="M1062 949H1077" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1085" y="918" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="1206.5" y="943" text-anchor="middle">Supply missing context</text>
+<text class="cell" x="1206.5" y="966" text-anchor="middle">resolve decision state</text>
+<rect x="32" y="1018" width="1316" height="107" rx="4" fill="#faf9f5"/>
+<text class="name" x="47" y="1057">Reasoning-enhanced</text><text class="meta" x="47" y="1080">DAPT · EMNLP Industry 2025</text>
+<rect x="275" y="1037" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="396.5" y="1062" text-anchor="middle">Short video</text>
+<text class="cell" x="396.5" y="1085" text-anchor="middle">decomposed guidelines</text>
+<path d="M522 1068H537" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="545" y="1037" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="666.5" y="1062" text-anchor="middle">Caption / VQA / CoT</text>
+<text class="cell" x="666.5" y="1085" text-anchor="middle">domain pretraining</text>
+<path d="M792 1068H807" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="815" y="1037" width="243" height="62" rx="6" fill="#fff0de" stroke="#bd762e" stroke-width="1.2"/>
+<text class="cell" x="936.5" y="1062" text-anchor="middle">Zero-shot or supervised</text>
+<text class="cell" x="936.5" y="1085" text-anchor="middle">moderation adaptation</text>
+<path d="M1062 1068H1077" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1085" y="1037" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="1206.5" y="1062" text-anchor="middle">Moderation performance</text>
+<text class="cell" x="1206.5" y="1085" text-anchor="middle">cross-issue evaluation</text>
+<rect x="32" y="1137" width="1316" height="107" rx="4" fill="#edf0eb"/>
+<text class="name" x="47" y="1176">Policy-as-Prompt</text><text class="meta" x="47" y="1199">FAccT 2025</text>
+<rect x="275" y="1156" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="396.5" y="1181" text-anchor="middle">Content + policy text</text>
+<text class="cell" x="396.5" y="1204" text-anchor="middle">in inference prompt</text>
+<path d="M522 1187H537" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="545" y="1156" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="666.5" y="1181" text-anchor="middle">Prompted LLM</text>
+<text class="cell" x="666.5" y="1204" text-anchor="middle">no new training recipe</text>
+<path d="M792 1187H807" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="815" y="1156" width="243" height="62" rx="6" fill="#f9f9f5" stroke="#b9c2bc" stroke-width="1.2"/>
+<text class="cell" x="936.5" y="1181" text-anchor="middle">Moderation decision</text>
+<text class="cell" x="936.5" y="1204" text-anchor="middle">policy interpretation</text>
+<path d="M1062 1187H1077" fill="none" stroke="#71827b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1085" y="1156" width="243" height="62" rx="6" fill="#e5eff2" stroke="#638fa3" stroke-width="1.2"/>
+<text class="cell" x="1206.5" y="1181" text-anchor="middle">Prompt sensitivity</text>
+<text class="cell" x="1206.5" y="1204" text-anchor="middle">governance / traceability</text>
+<rect x="48" y="1258" width="22" height="18" rx="3" fill="#fff0de" stroke="#bd762e"/><text class="legend" x="81" y="1274">Training / adaptation</text>
+<rect x="310" y="1258" width="22" height="18" rx="3" fill="#e5eff2" stroke="#638fa3"/><text class="legend" x="343" y="1274">Policy / diagnostic evaluation</text>
+<path d="M660 1267H707" stroke="#be6f26" stroke-dasharray="5 4" marker-end="url(#feedback)"/><text class="legend" x="720" y="1274">Decision-reward feedback (training)</text>
+<text class="meta" x="48" y="1303">Rows guide reading, not strict publication chronology. Full titles and sources appear in the article.</text></svg>
