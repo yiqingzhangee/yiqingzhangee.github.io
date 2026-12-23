@@ -1,5 +1,7 @@
 export type Locale = 'zh' | 'en';
 
+export const chineseHomeDescription = '张屹綮（Yiqing Zhang）的个人网站，关注风险智能、图机器学习和多模态 AI，分享研究与工程实践。';
+
 export interface LocaleCopy {
   nav: {
     experience: string;

@@ -1,11 +1,11 @@
 ---
 import HomePage from '../components/HomePage.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { profileByLocale } from '../data/profile';
+import { chineseHomeDescription, profileByLocale } from '../data/profile';
 
 const profile = profileByLocale.zh;
 ---
 
-<BaseLayout title={`${profile.displayName} | MLLM 风险智能`} description={profile.intro} lang="zh">
+<BaseLayout title={`${profile.displayName} | MLLM 风险智能`} description={chineseHomeDescription} lang="zh">
   <HomePage lang="zh" />
 </BaseLayout>
