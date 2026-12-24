@@ -677,6 +677,22 @@ h3 {
 .reading-sheet th, .reading-sheet td { text-align: start; vertical-align: top; padding: .65rem; border-bottom: 1px solid var(--rule); }
 .reading-sheet th { background: var(--teal-deep); color: var(--paper); }
 .reading-sheet tbody tr:nth-child(even) { background: var(--paper-deep); }
+.wide-figure { margin: 1.5rem 0; }
+.wide-figure-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+}
+.wide-figure-scroll img { width: 100%; min-width: 1100px; max-width: none; }
+@media (min-width: 1024px) {
+  .wide-figure {
+    --figure-width: min(1380px, calc(100vw - 64px));
+    width: var(--figure-width);
+    margin-inline: calc((100% - var(--figure-width)) / 2);
+  }
+  .wide-figure-scroll img { min-width: 0; }
+}
 .design-index { max-width: 940px; }
 .design-index td:first-child { color: var(--teal); font-family: var(--mono); }
 .design-index td:nth-child(2) { width: 26%; }
@@ -690,7 +706,7 @@ h3 {
 .representation-flow .flow-result { color: var(--teal); border-top: 1px dashed var(--teal); margin-top: .75rem; }
 @media (max-width: 580px) {
   .reading-map ol { grid-template-columns: 1fr; }
-  .reading-sheet table { display: block; max-width: 100%; overflow-x: auto; font-size: .84rem; }
+  .article .prose table { display: block; max-width: 100%; overflow-x: auto; font-size: .84rem; }
   .reading-sheet th, .reading-sheet td { padding: .55rem .35rem; }
 }
 

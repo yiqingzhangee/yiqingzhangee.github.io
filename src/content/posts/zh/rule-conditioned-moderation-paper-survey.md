@@ -13,9 +13,9 @@ tags: ["论文调研", "内容审核", "多模态", "规则泛化"]
 
 ## 1. 先读图：同一条链路，四种研究问题
 
-<figure>
-<div style="overflow-x:auto;border:1px solid #b9c2bc;border-radius:4px;background:#f5f3ed;">
-<img src="/diagrams/rule-conditioned-moderation-zh.svg" alt="十篇规则驱动内容审核论文的模块对比图，含 KuaiMod。SJR 的橙色虚线从裁决指回内容模型，表示训练奖励反馈。" width="1380" height="1439" style="min-width:1100px;width:100%;max-width:none;" loading="eager" />
+<figure class="wide-figure">
+<div class="wide-figure-scroll" tabindex="0" role="region" aria-label="十篇论文的审核链路对照图">
+<img src="/diagrams/rule-conditioned-moderation-zh.svg" alt="十篇规则驱动内容审核论文的模块对比图，含 KuaiMod。SJR 的橙色虚线从裁决指回内容模型，表示训练奖励反馈。" width="1380" height="1439" loading="eager" />
 </div>
 <figcaption>图 1｜十篇论文的模块位置。横向看一篇工作，纵向比较同一模块；橙色是训练或适配，蓝色是规则或诊断评估。SJR 的虚线从裁决回到摘要模型，表示 GRPO 使用的训练奖励。宽图可横向滚动，也可<a href="/diagrams/rule-conditioned-moderation-zh.svg">打开原尺寸图</a>。</figcaption>
 </figure>

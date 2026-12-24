@@ -13,9 +13,9 @@ This guide places ten public papers along one pipeline: **inputs and policies â†
 
 ## 1. Reading the diagram: four research questions
 
-<figure>
-<div style="overflow-x:auto;border:1px solid #b9c2bc;border-radius:4px;background:#f5f3ed;">
-<img src="/diagrams/rule-conditioned-moderation-en.svg" alt="Module comparison of ten rule-conditioned moderation papers, including KuaiMod. SJR's dashed arrow runs from the verdict back to the content model and denotes training feedback." width="1380" height="1439" style="min-width:1100px;width:100%;max-width:none;" loading="eager" />
+<figure class="wide-figure">
+<div class="wide-figure-scroll" tabindex="0" role="region" aria-label="Moderation pipeline comparison for ten papers">
+<img src="/diagrams/rule-conditioned-moderation-en.svg" alt="Module comparison of ten rule-conditioned moderation papers, including KuaiMod. SJR's dashed arrow runs from the verdict back to the content model and denotes training feedback." width="1380" height="1439" loading="eager" />
 </div>
 <figcaption>Figure 1. Read horizontally for one paper and vertically for a shared module. Orange marks training or adaptation; blue marks policy information or diagnostic evaluation. The dashed arrow represents SJR's training feedback. Scroll horizontally or <a href="/diagrams/rule-conditioned-moderation-en.svg">open the full-size diagram</a>.</figcaption>
 </figure>
