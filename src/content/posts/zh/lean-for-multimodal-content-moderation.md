@@ -89,7 +89,7 @@ theorem missing_disclosure_goes_to_review :
 
 形式化在这里最有价值的一点，是把一句笼统的「模型判得准吗」变成三个可核对的问题：**证据是否支持事实，事实是否满足政策，动作是否遵守授权边界？** Lean 主要帮我们回答后两个问题里能明确写成规范的部分。多模态模型对事实的判断，还要用真实分布上的独立评估来检验。
 
-延伸阅读：[《规则驱动内容审核：沿着模块链路读懂九篇论文》](/zh/posts/rule-conditioned-moderation-paper-survey/)比较了如何在模型输入、训练和评测中引入政策；这里讨论的是规则已经写清之后，怎样让执行过程可检查、可重放。
+延伸阅读：[《内容审核算法工程师的十篇论文导读：数据、训练与评估》](/zh/posts/rule-conditioned-moderation-paper-survey/)比较了如何在模型输入、训练和评测中引入政策；这里讨论的是规则已经写清之后，怎样让执行过程可检查、可重放。
 
 [proofs]: https://lean-lang.org/theorem_proving_in_lean4/propositions_and_proofs.html
 [validation]: https://lean-lang.org/doc/reference/latest/ValidatingProofs/
