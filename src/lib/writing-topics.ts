@@ -41,6 +41,7 @@ export const writingTopics = [
     zh: '训练、适应与评测',
     en: 'Training, adaptation, and evaluation',
     articles: [
+      'is-recursive-self-improvement-distillation',
       'test-time-adaptation-objectives-and-state',
       'reinforcement-learning-to-grpo',
       'dpo-from-kl-control-to-preference-loss',
