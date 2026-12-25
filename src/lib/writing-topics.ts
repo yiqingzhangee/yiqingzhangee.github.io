@@ -26,6 +26,18 @@ export const writingTopics = [
     ],
   },
   {
+    id: 'multimodal-llms',
+    zh: '多模态大模型',
+    en: 'Multimodal LLMs',
+    articles: [
+      'unified-multimodal-understanding-and-generation',
+      'omni-modal-language-models-and-streaming',
+      'visual-token-budget-and-dynamic-resolution',
+      'multimodal-post-training-and-grounded-rl',
+      'multimodal-rag-page-image-retrieval',
+    ],
+  },
+  {
     id: 'representations',
     zh: '表征学习与可解释性',
     en: 'Representation learning and interpretability',
