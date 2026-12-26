@@ -30,6 +30,11 @@ export const writingTopics = [
     zh: '多模态大模型',
     en: 'Multimodal LLMs',
     articles: [
+      'vlm-hallucination-causes-and-mitigation',
+      'vlm-attention-attribution-and-causal-interpretability',
+      'vlm-adversarial-attacks-and-visual-jailbreaks',
+      'gui-agents-visual-grounding-and-computer-use',
+      'long-video-understanding-temporal-grounding-and-evaluation',
       'unified-multimodal-understanding-and-generation',
       'omni-modal-language-models-and-streaming',
       'visual-token-budget-and-dynamic-resolution',
