@@ -1,0 +1,104 @@
+---
+title: "Vision-Language-Action Models: Action Representations, Cross-Embodiment Data, and Closed-Loop Evaluation"
+description: "From VLM observation to VLA action: discrete action tokens, continuous heads, flow matching, action chunking, cross-embodiment data, and closed-loop evaluation—compared across RT-2, Open X-Embodiment, OpenVLA, Octo, π0, VIMA, LIBERO, and SimplerEnv, with a constructed 7-dimensional-action arm case."
+date: 2026-12-27T07:06:00Z
+lang: en
+translationKey: vision-language-action-models-and-closed-loop-evaluation
+tags: [Multimodal LLMs, Vision-Language-Action Models, Embodied AI, Robot Learning, Closed-Loop Evaluation]
+---
+
+## 1. The Problem: Describing Is Not Acting
+
+Given a tabletop photo and "put the red mug left of the blue box," a vision-language model can describe the mug, the box, and their left-right relation accurately. For a robot arm to do it, the model must output joint angles, end-effector poses, or gripper commands, execute continuously at a control frequency, and correct when the mug slips, gets occluded, or the grasp misses. Description compresses the world for an observer; action intervenes in it. Between them lie action representation, timing, embodiment differences, and closed-loop feedback.
+
+Vision-Language-Action (VLA) models learn visual observations, language instructions, and action sequences in one policy. RT-2 writes actions as text tokens and co-fine-tunes with internet vision-language data; its authors report 6,000 evaluation trials showing generalization to novel objects, semantic reasoning, and multi-stage instruction following [1]. OpenVLA trains a 7B model on 970k real robot demonstrations and reports 16.5 absolute points higher task success than RT-2-X (55B) across 29 tasks and multiple embodiments with roughly 7× fewer parameters [3]. These results show that internet-scale vision-language knowledge transfers to robot control, but action space, embodiment data, and evaluation decide how far the transfer goes.
+
+This article covers action representations, cross-embodiment data, training recipes, and closed-loop evaluation. It differs from [GUI Agents](/en/posts/gui-agents-visual-grounding-and-computer-use/): GUI actions are discrete clicks, typing, and scrolling, while VLA actions are continuous or discretized physical control. It differs from [World Models](/en/posts/world-models-from-video-to-control/): world models predict what will be observed if an action is taken, while VLA outputs what to do now. It differs from [Unified Multimodal Understanding and Generation](/en/posts/unified-multimodal-understanding-and-generation/): VLA unifies perception, language, and action rather than image understanding and generation.
+
+## 2. From VLM to VLA: Joint Modeling of Observation, Instruction, and Action
+
+A typical VLA policy is $a_{t:t+k}=\pi(o_t,\ell)$: at time $t$, given observation $o_t$ (camera images, depth, proprioception) and language instruction $\ell$, output the next $k$ actions. Observations may include one or more cameras, including wrist cameras; instructions may be short commands or multi-step task descriptions; actions may be end-effector pose deltas, joint positions, gripper open/close, or discretized action tokens.
+
+Compared with a VLM, VLA adds three constraints. First, actions have physical meaning and dimension: a 7-DoF arm's end-effector delta may be 6 pose dimensions plus 1 gripper dimension; joint space has 7 joint angles; embodiments differ in dimension, units, and limits. Second, actions have timing: single-step actions execute at a control frequency, action chunks must connect smoothly, and policies must handle latency and feedback. Third, actions have consequences: mistakes may collide, drop, or damage objects, so evaluation cannot rely on text similarity but on task success and safety constraints.
+
+A VLA architecture usually has three parts: a vision encoder (ViT, SigLIP, DINOv2, or combinations), a language-model backbone (Llama, Qwen, etc.), and an action head (discrete token classification, continuous regression, diffusion, or flow matching). RT-2 discretizes actions into text tokens and reuses next-token prediction [1]; OpenVLA fuses DINOv2 and SigLIP features on Llama 2 and outputs discretized actions [3]; Octo is a transformer policy conditioned on language or goal images and adaptable to new sensors and action spaces [4]; π0 adds a flow-matching action head to a pretrained VLM for multi-platform dexterous manipulation [5]. All face the same question: how to map continuous, multimodal action distributions into a trainable, inferable, deployable representation.
+
+## 3. Action Representations: Discrete Tokens, Continuous Regression, Diffusion/Flow Matching, and Action Chunks
+
+The first family is discrete action tokens. Uniformly bin each action dimension (e.g., 256 bins), map each dimension to a token, and the action sequence becomes a token sequence trained with cross-entropy. RT-2 uses action text tokens [1]; OpenVLA also uses discretized actions [3]. This reuses language-model architecture and training pipelines and suits multi-task, multi-embodiment mixing; the costs are quantization error and token count growing linearly with action dimension, so fine control needs more bins or a regression head.
+
+The second family is continuous regression. The action head outputs continuous values trained with MSE or mixture density networks. It offers precision and continuous dimensions, but unimodal regression tends to average multiple feasible actions. In grasping, where approaching from the left or right both work, averaging can produce a collision path through the middle. Diffusion policies and flow matching were introduced to represent multimodal action chunks by starting from noise or a simple distribution and iteratively generating actions.
+
+The third family is diffusion/flow-matching action heads. π0 uses a flow-matching architecture on a pretrained VLM and reports zero-shot pretraining, language following, and fine-tuning across multiple dexterous robot platforms [5]. The intuition is to learn a velocity field from noise to an action chunk and integrate at inference; unlike discrete tokens, it does not bin each dimension, but integration steps and latency must be controlled. At 10 Hz control, the action head must finish within 100 ms, or action chunking must lower the inference rate.
+
+The fourth family is action chunking. The model outputs the next $k$ actions at once; execution replays them at a fixed frequency, and the next inference updates the plan. Chunking reduces inference calls, smooths motion, and raises effective control frequency; the cost is that open-loop execution cannot react to sudden changes, and longer chunks slow feedback. Real systems often use short chunks (e.g., 4–8 steps) with real-time replanning or temporal ensembling to trade latency against feedback. The four representations compare as follows:
+
+| Representation | Output | Strength | Cost |
+| --- | --- | --- | --- |
+| Discrete tokens | Binned token sequence per dimension | Reuses language-model cross-entropy and pipelines | Quantization error; token count grows with action dimension |
+| Continuous regression | Continuous action vector | High precision and continuous dimensions | Multimodal actions are averaged |
+| Diffusion/flow matching | Action chunk integrated from noise | Represents multimodal distributions | Integration steps and latency must be controlled |
+| Action chunks | $k$ actions output at once | Lower inference rate, smoother motion | Slower feedback during open-loop execution |
+
+The choice directly affects data needs, inference hardware, and evaluation protocol; it cannot be reduced to "fewer parameters" or "faster inference."
+
+## 4. Cross-Embodiment Data: Open X-Embodiment, RT-X, VIMA, and LIBERO
+
+VLA data is harder than text: each trajectory needs a robot, cameras, actions, timestamps, and task instructions; collection is costly; embodiments differ in action spaces and sensor configurations. Open X-Embodiment assembles data from 21 institutions, 22 robots, 527 skills, and 160,266 tasks, and trains RT-X models; the authors report positive transfer from cross-embodiment data, improving capabilities on multiple robots [2]. This suggests that multi-embodiment training can work like multilingual pretraining, letting a policy benefit from other embodiments' experience; it also introduces action-space alignment, observation normalization, and uneven data quality.
+
+VIMA writes task prompts as interleaved text and visual tokens ("multimodal prompts") and builds 600K+ expert trajectories with a four-level generalization benchmark; the authors report up to 2.9× higher task success in the hardest zero-shot setting with the same data, and 2.7× better than the best competing variant with 10× less training data [6]. The lesson: prompts need not be language-only—goal images, example objects, or visual markers can specify tasks, letting one policy express many tasks without training a separate model per task.
+
+LIBERO focuses on lifelong robot learning, providing four task suites, 130 tasks, and human teleoperated demonstrations to study declarative knowledge, procedural knowledge, task order, and pretraining [7]. Its value is making "can a robot policy keep learning?" reproducible; but LIBERO is simulated, and task distributions differ from the real world. Real robot data such as Open X-Embodiment and OpenVLA's 970k demonstrations covers more embodiments and scenes but is costly, noisy, and imbalanced; simulated data is cheap and scalable but faces a sim-to-real gap. Practical training mixes real, simulated, human-video, and internet vision-language data, with ratios chosen by ablation.
+
+## 5. Training Recipes: Pretraining, Robot Co-Training, Fine-Tuning, and Generalization
+
+VLA training usually has three stages. Stage one is vision-language pretraining on large image-text pairs, interleaved documents, and VQA, acquiring objects, attributes, relations, instructions, and world knowledge. Stage two is robot co-training: mix robot trajectories with vision-language tasks and train the action head or full model. RT-2 co-fine-tunes robot trajectories and internet vision-language tasks with actions as text tokens [1]; OpenVLA trains on 970k real demonstrations with DINOv2 and SigLIP features [3]; Octo trains on 800k Open X-Embodiment trajectories, conditions on language or goal images, and adapts to new sensors and action spaces within hours on consumer GPUs [4].
+
+Stage three is downstream fine-tuning with a small amount of target-task data to adapt to a new robot, camera, object, or action space. OpenVLA's authors report LoRA fine-tuning on consumer GPUs and quantized serving without losing downstream success [3]; Octo emphasizes efficient fine-tuning with little in-domain data [4]. The key is preserving generalization: fine-tuning only on a new task may forget language grounding and multi-embodiment ability; freezing too much may prevent the action head from adapting. Common choices freeze the vision encoder, fine-tune the action head and some language layers, or use low-rank adapters.
+
+Evaluate generalization along separate axes: new objects (unseen colors, shapes, materials), new scenes (background, lighting, layout), new instructions (unseen language combinations, semantic reasoning), new embodiments (different robots, cameras, action spaces), and new tasks (long-horizon, multi-stage, tool use). RT-2's authors report semantic reasoning and unseen-instruction generalization [1]; OpenVLA reports language grounding and fine-tuning generalization in multi-object settings [3]; VIMA uses a four-level protocol for zero-shot generalization [6]. Averaging these into one "mean success rate" hides the real weakness.
+
+## 6. Closed-Loop Evaluation: Simulation, Real Robots, Success, Generalization, and Recovery
+
+VLA evaluation must be closed-loop: the policy outputs an action, the environment updates, and the policy observes and acts again. Offline action error (e.g., MSE) cannot replace closed-loop success: small action errors may accumulate into missed grasps, collisions, or task failure; conversely, a policy with slightly higher offline error may correct through feedback. Report task success, number of trials, confidence intervals, failure modes (missed grasp, slip, collision, wrong placement, timeout), intervention count, execution time, action smoothness, and safety violations.
+
+Real-robot evaluation is most credible but costly and hard to reproduce. LIBERO provides simulated suites and teleoperated demonstrations for comparing lifelong learning and policy architectures [7]. SimplerEnv studies how to evaluate real robot policies in simulation: the authors identify control and visual disparities as key challenges, propose mitigations without full digital twins, and show through paired sim-and-real experiments that simulated performance correlates strongly with real-world performance and reflects sensitivity to distribution shifts [8]. Its value is not replacing real robots but making simulation closer to real failure modes; final validation still needs real-robot sampling.
+
+Evaluation protocols must avoid three biases. First, task leakage: training includes evaluation scenes or adjacent views of the same object, so the model relies on memory rather than generalization; split by object, scene, or task. Second, too few trials: robot tasks have high variance, so success rates from a few trials are unreliable; report confidence intervals and repeat across initial poses, object positions, and lighting. Third, success without recovery: missed grasps and slips are common; whether the policy detects failure and retries reflects robustness better than a single success rate. Add perturbations (object movement, occlusion, camera shake, instruction paraphrase) and record recovery success.
+
+## 7. Constructed Case: A 7-Dimensional-Action Arm Pick-and-Place
+
+The following is a **fully constructed teaching case; every number illustrates mechanisms and is not measured on any model or system**. Suppose a 6-joint arm plus 1 gripper, a 7-dimensional action, runs at 10 Hz, one step per 100 ms, and must place a red mug left of a blue box. Observations include two 224×224 cameras, a 14-dimensional proprioceptive state (joint angles, velocities, etc.), and a 40-token instruction.
+
+Visual tokens first: with 14×14 patches and 224×224 input, each camera gives $16\times16=256$ patches; two cameras give 512 visual tokens. Add 40 instruction tokens and 14 state values (if encoded as 14 tokens), for about 566 context tokens. An 8-step action chunk with 7 dimensions per step has 56 scalars. With 256-bin discretization, each step is 7 action tokens and 8 steps are 56 tokens; a continuous flow head outputs 56 floats and needs several integration steps.
+
+Latency ledger: the control period is 100 ms. If synchronous policy inference takes 120 ms, it misses every control period; with an 8-step chunk, one inference covers 800 ms, so 120 ms inference is acceptable, but open-loop execution for 800 ms cannot react to sudden changes. A 4-step chunk covers 400 ms, reacts faster, and doubles inference frequency. Suppose inference takes 120 ms, the chunk is 4 steps, and replanning occurs every 400 ms: inference duty cycle is about 30%, leaving time for camera capture, communication, and safety checks. The arithmetic shows that chunk length is a trade between inference budget and closed-loop feedback, not "longer is better."
+
+Suppose 82 of 100 constructed trials succeed; a Wilson 95% interval is roughly 73.3%–88.3%. Looking only at the 82% point estimate hides trial-count uncertainty. Failure modes: missed grasp 8, slip 5, wrong placement 3, timeout 2. Missed grasps may improve with a wrist camera and retry policy; slips may need gripper force or motion-speed changes; wrong placement needs better spatial grounding. With only 20 trials, even the same success rate would have a much wider interval and could not rank models.
+
+## 8. Engineering and Safety: Latency, Chunks, Permissions, and Fallbacks
+
+Deployment places VLA inside a larger control system rather than letting it drive motors directly. A typical hierarchy: a high-level VLA understands instructions, selects subtasks, and generates action chunks; a mid-level controller handles trajectory smoothing, collision detection, force control, and limits; a low-level servo executes in real time. VLA outputs must pass safety checks (workspace limits, speed limits, gripper force limits, collision detection) before dispatch; high-risk actions need human confirmation or fallback to rule-based policies.
+
+Observation and action interfaces must be versioned: camera intrinsics, extrinsics, image size, coordinate frames, action units, control frequency, and timestamps. Training and deployment preprocessing must match; otherwise the model sees normalized images in training and raw images in deployment, and success drops. Action chunks need time alignment and interpolation to avoid jumps; if inference times out, execute a safe stop or hold a smooth previous action rather than issuing unverified commands.
+
+Safety also includes permissions and auditing: who may issue tasks, which regions are forbidden, which objects may not be grasped, how to emergency stop on failure, and how long to keep logs. Shared workspaces with multiple robots need communication-delay and conflict handling. Language understanding can be exploited by prompt injection (text in images or malicious instructions), so instruction provenance, permissions, and action boundaries must be enforced outside the model rather than relying on refusal alone.
+
+## 9. Failure Boundaries and Conclusions
+
+Five failures recur. First, action-representation mismatch: coarse bins lose precision, continuous regression averages multimodal actions, and flow matching with too many steps exceeds latency; choose by task precision, control rate, and hardware. Second, embodiment overfitting: training concentrated on one robot or camera degrades when embodiment, action space, or observation distribution changes; mix embodiments and add embodiment-specific adaptation. Third, closed-loop error accumulation: during open-loop chunk execution, objects move or grasps fail without timely feedback; shorten chunks and add wrist cameras and failure detection. Fourth, evaluation bias: few trials, train/test scene overlap, or mean success alone; split by object/scene/task and report confidence intervals and failure modes. Fifth, missing safety boundaries: raw model outputs sent to actuators without limits, collision checks, or permissions; enforce a safety layer outside the model.
+
+The conclusion: VLA is not "a VLM with an action head." It puts perception, language, action, timing, and embodiment into one closed loop. RT-2 shows action tokens and transfer from internet pretraining [1]; Open X-Embodiment and RT-X show positive cross-embodiment transfer [2]; OpenVLA, Octo, and π0 show open models, generalist policies, and flow-matching action heads [3][4][5]; VIMA and LIBERO provide multimodal-prompt and lifelong-learning benchmarks [6][7]; SimplerEnv shows correlation between simulated and real evaluation [8]. Designing action representation, embodiment data, closed-loop evaluation, and safety layers separately gets closer to a deployable VLA than chasing one simulated success rate.
+
+Reading path: [GUI Agents](/en/posts/gui-agents-visual-grounding-and-computer-use/), [World Models](/en/posts/world-models-from-video-to-control/), [Flow Matching](/en/posts/flow-matching-from-paths-to-sampling/), and [Post-Training Multimodal Language Models](/en/posts/multimodal-post-training-and-grounded-rl/).
+
+## References
+
+1. Brohan et al., [RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control](https://arxiv.org/abs/2307.15818), arXiv:2307.15818, 2023.
+2. Open X-Embodiment Collaboration, [Open X-Embodiment: Robotic Learning Datasets and RT-X Models](https://arxiv.org/abs/2310.08864), arXiv:2310.08864, 2023.
+3. Kim et al., [OpenVLA: An Open-Source Vision-Language-Action Model](https://arxiv.org/abs/2406.09246), arXiv:2406.09246, 2024.
+4. Octo Model Team, [Octo: An Open-Source Generalist Robot Policy](https://arxiv.org/abs/2405.12213), arXiv:2405.12213, 2024.
+5. Black et al., [π0: A Vision-Language-Action Flow Model for General Robot Control](https://arxiv.org/abs/2410.24164), arXiv:2410.24164, 2025.
+6. Jiang et al., [VIMA: General Robot Manipulation with Multimodal Prompts](https://arxiv.org/abs/2210.03094), arXiv:2210.03094, 2023.
+7. Liu et al., [LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning](https://arxiv.org/abs/2306.03310), arXiv:2306.03310, 2023.
+8. Li et al., [Evaluating Real-World Robot Manipulation Policies in Simulation](https://arxiv.org/abs/2405.05941), arXiv:2405.05941, 2024.

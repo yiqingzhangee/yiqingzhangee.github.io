@@ -30,6 +30,11 @@ export const writingTopics = [
     zh: '多模态大模型',
     en: 'Multimodal LLMs',
     articles: [
+      'thinking-with-images-active-visual-reasoning',
+      'compositional-vision-language-binding-and-evaluation',
+      'chart-understanding-extraction-and-reasoning',
+      'multimodal-pretraining-data-filtering-and-recaptioning',
+      'vision-language-action-models-and-closed-loop-evaluation',
       'vlm-hallucination-causes-and-mitigation',
       'vlm-attention-attribution-and-causal-interpretability',
       'vlm-adversarial-attacks-and-visual-jailbreaks',
