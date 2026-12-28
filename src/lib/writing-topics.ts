@@ -30,6 +30,11 @@ export const writingTopics = [
     zh: '多模态大模型',
     en: 'Multimodal LLMs',
     articles: [
+      'spatial-reasoning-and-3d-grounding-in-vision-language-models',
+      'visual-grounding-region-text-alignment-and-coordinates',
+      'ocr-free-document-parsing-layout-tables-and-formulas',
+      'video-generation-temporal-consistency-and-evaluation',
+      'instruction-based-image-editing-and-source-preservation',
       'thinking-with-images-active-visual-reasoning',
       'compositional-vision-language-binding-and-evaluation',
       'chart-understanding-extraction-and-reasoning',
