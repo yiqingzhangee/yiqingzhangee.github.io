@@ -30,6 +30,11 @@ export const writingTopics = [
     zh: '多模态大模型',
     en: 'Multimodal LLMs',
     articles: [
+      'promptable-segmentation-masks-and-object-memory',
+      'audio-language-models-and-acoustic-evidence',
+      'missing-modalities-subset-training-and-robustness',
+      'diffusion-personalization-identity-and-prior-preservation',
+      'generative-concept-erasure-and-retention',
       'spatial-reasoning-and-3d-grounding-in-vision-language-models',
       'visual-grounding-region-text-alignment-and-coordinates',
       'ocr-free-document-parsing-layout-tables-and-formulas',
