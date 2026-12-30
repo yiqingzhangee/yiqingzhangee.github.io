@@ -6,6 +6,7 @@ export const writingTopics = [
     zh: '内容审核与 AI 安全',
     en: 'Moderation and AI safety',
     articles: [
+      'prompt-language-and-source-language-in-moderation',
       'lean-for-multimodal-content-moderation',
       'rule-conditioned-moderation-paper-survey',
       'llm-security-trust-boundaries',
