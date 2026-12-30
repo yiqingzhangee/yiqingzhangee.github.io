@@ -17,6 +17,8 @@ export const writingTopics = [
     zh: '大模型架构与推理',
     en: 'Model architecture and inference',
     articles: [
+      'residual-stream-mixing-and-manifold-constraints',
+      'weight-quantization-gptq-awq-and-calibration',
       'ai-foundations-for-engineers',
       'attention-resource-tradeoffs',
       'deepseek-architecture-and-training',
@@ -30,6 +32,8 @@ export const writingTopics = [
     zh: '多模态大模型',
     en: 'Multimodal LLMs',
     articles: [
+      'vision-language-calibration-and-decision-risk',
+      'optimal-transport-for-image-distributions',
       'promptable-segmentation-masks-and-object-memory',
       'audio-language-models-and-acoustic-evidence',
       'missing-modalities-subset-training-and-robustness',
@@ -74,6 +78,7 @@ export const writingTopics = [
     zh: '训练、适应与评测',
     en: 'Training, adaptation, and evaluation',
     articles: [
+      'multitask-gradient-conflict-and-balancing',
       'is-recursive-self-improvement-distillation',
       'test-time-adaptation-objectives-and-state',
       'reinforcement-learning-to-grpo',
